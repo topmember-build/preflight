@@ -452,6 +452,31 @@ export async function getTokenPrices(mints: string[]): Promise<Record<string, nu
   return out;
 }
 
+export function volumeTrendFromOhlcv(list: number[][]): {
+  last24hUsd: number;
+  prior6dAvgUsd: number;
+  changePct: number;
+} | null {
+  const sorted = [...list].sort((a, b) => num(a[0]) - num(b[0]));
+  if (sorted.length < 48) return null;
+
+  const volumes = sorted.map((row) => num(row[5]));
+  const last24 = volumes.slice(-24).reduce((a, b) => a + b, 0);
+  const prior = volumes.slice(0, -24);
+  if (prior.length === 0) return null;
+  const priorAvg = prior.reduce((a, b) => a + b, 0) / prior.length;
+  if (priorAvg <= 0) return null;
+
+  // priorAvg is hourly; last24 is a 24-hour sum. Compare like with like.
+  const last24Avg = last24 / 24;
+
+  return {
+    last24hUsd: last24,
+    prior6dAvgUsd: priorAvg,
+    changePct: ((last24Avg - priorAvg) / priorAvg) * 100,
+  };
+}
+
 export async function getPoolVolumeTrend(
   poolAddress: string,
 ): Promise<{ last24hUsd: number; prior6dAvgUsd: number; changePct: number } | null> {
@@ -461,23 +486,7 @@ export async function getPoolVolumeTrend(
       { aggregate: 1, limit: 168, currency: "usd" },
       300,
     );
-    const list = [...(response.data.attributes.ohlcv_list ?? [])].sort(
-      (a, b) => num(a[0]) - num(b[0]),
-    );
-    if (list.length < 48) return null;
-
-    const volumes = list.map((row) => num(row[5]));
-    const last24 = volumes.slice(-24).reduce((a, b) => a + b, 0);
-    const prior = volumes.slice(0, -24);
-    if (prior.length === 0) return null;
-    const priorAvg = prior.reduce((a, b) => a + b, 0) / prior.length;
-    if (priorAvg <= 0) return null;
-
-    return {
-      last24hUsd: last24,
-      prior6dAvgUsd: priorAvg,
-      changePct: ((last24 - priorAvg) / priorAvg) * 100,
-    };
+    return volumeTrendFromOhlcv(response.data.attributes.ohlcv_list ?? []);
   } catch {
     return null;
   }

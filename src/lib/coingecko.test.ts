@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CgPoolsResponse, CgTokenData, CgTokenInfo } from "./coingecko";
-import { normalizePools, normalizeToken } from "./coingecko";
+import { normalizePools, normalizeToken, volumeTrendFromOhlcv } from "./coingecko";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const SOL = "So11111111111111111111111111111111111111112";
@@ -94,6 +94,27 @@ describe("normalizeToken", () => {
     expect(token.priceUsd).toBe(0.5);
     expect(token.volume24hUsd).toBe(1_000_000);
     expect(token.totalReserveUsd).toBe(5_000_000);
+  });
+});
+
+describe("volumeTrendFromOhlcv", () => {
+  it("compares the last 24h average hourly volume with the prior average", () => {
+    const rows: number[][] = [];
+    for (let i = 0; i < 168; i += 1) {
+      const volume = i < 144 ? 100 : 200;
+      rows.push([1_700_000_000 + i * 3600, 0, 0, 0, 0, volume]);
+    }
+
+    const trend = volumeTrendFromOhlcv(rows);
+    expect(trend).not.toBeNull();
+    expect(trend?.last24hUsd).toBe(4_800);
+    expect(trend?.prior6dAvgUsd).toBe(100);
+    expect(trend?.changePct).toBeCloseTo(100, 6);
+  });
+
+  it("returns null when there is less than two days of history", () => {
+    const rows = Array.from({ length: 20 }, (_, i) => [1_700_000_000 + i * 3600, 0, 0, 0, 0, 100]);
+    expect(volumeTrendFromOhlcv(rows)).toBeNull();
   });
 });
 
