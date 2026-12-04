@@ -29,7 +29,7 @@ Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Su
 | Unique idea | Exit risk and max safe exit size, not another chart or swap UI. |
 | CoinGecko is core | Every verdict input comes from the Onchain API: per-side pool liquidity, fees, volume, holders, authorities, OHLCV, liquidity events. |
 | Solana is meaningful | Injected wallet, real SPL/Token-2022 balances over Helius, Jupiter executable quotes, Jupiter deep link. |
-| User-friendly | One input, one size, one verdict; demo fixtures work with no key. |
+| User-friendly | One input, one size, one verdict; frozen snapshots work with no key. |
 | Numbers are right | Constant-product model with sell-side depth, fee compounding, multi-pool split, bisection, live-quote reconciliation, 20 unit tests. |
 | Risk visible | Verdict, worst window, risk flags, confidence, assumptions, math drawer. |
 
@@ -47,7 +47,7 @@ npm run build
 - [ ] One live token returns `CLEARED` and one returns `NO-GO`
 - [ ] Wallet connect works in Phantom and Solflare
 - [ ] Portfolio reads a real wallet
-- [ ] Demo fixtures still work with no keys
+- [ ] Frozen snapshots still work with no keys
 - [ ] Mobile layout at 390px has no horizontal scroll
 - [ ] Video is under the platform size limit and shows the live app
 - [ ] Repo has no `.env.local`, no keys in history (`git log -p | Select-String "api-key"`)

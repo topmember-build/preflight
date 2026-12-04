@@ -102,7 +102,7 @@ export function PortfolioView({
             </p>
           </div>
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
-            {result?.source === "demo" ? "demo wallet" : "Helius RPC"}
+            {result?.source === "demo" ? "sample wallet" : "Helius RPC"}
           </div>
         </div>
 
@@ -142,7 +142,7 @@ export function PortfolioView({
             }}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white/[0.03] px-4 text-sm text-white/80 transition-colors hover:bg-white/[0.07]"
           >
-            Demo wallet
+            Sample wallet
           </button>
         </form>
 

@@ -152,7 +152,7 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
                     result.source === "live" ? "bg-go" : "bg-caution",
                   )}
                 />
-                {result.source === "live" ? "live data" : "demo fixture"}
+                {result.source === "live" ? "live data" : "frozen snapshot"}
               </span>
               <span className="tnum text-[10px] text-muted">
                 {result.source === "live"

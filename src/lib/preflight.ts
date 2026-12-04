@@ -34,7 +34,7 @@ export async function runPreflight({
   if (demo) return demoPreflight(demo, sizeUsd, participation);
   if (!hasCoingeckoKey()) {
     throw new Error(
-      "COINGECKO_API_KEY is not set. Add it to .env.local, or open a demo fixture.",
+      "COINGECKO_API_KEY is not set. Add it to .env.local, or open a frozen snapshot.",
     );
   }
 

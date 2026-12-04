@@ -40,7 +40,7 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 
 ## 0:50 — 1:20 · The same size on a deep pool
 
-**On screen:** click the `FARTCOIN deep pool` demo chip. Let the verdict render.
+**On screen:** click the `FARTCOIN deep · 4 Dec` snapshot chip. Let the verdict render.
 
 **Say:**
 
@@ -74,7 +74,7 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 
 ## 2:15 — 2:40 · The portfolio view
 
-**On screen:** switch to `Portfolio` and click `Demo wallet`. Then point at `DEAD`, `WOJAK`, and the `VALUE YOU KEEP 83.5%` tile.
+**On screen:** switch to `Portfolio` and click `Sample wallet`. Then point at `DEAD`, `WOJAK`, and the `VALUE YOU KEEP 83.5%` tile.
 
 **Say:**
 
@@ -99,6 +99,6 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 - Record the browser window only, 30 fps, H.264. Keep the file under 100 MB.
 - Add a title card for 2 seconds if the platform allows: `Preflight — know your exit before you enter`.
 - Do not add background music louder than the voice. If there is no voiceover, add captions with the lines above.
-- Verify before recording: `/api/health` shows `coingecko: true` when keys are configured, or leave the demo fixtures on and say "demo fixture" once, on camera, so the numbers are not misrepresented.
+- Verify before recording: `/api/health` shows `coingecko: true` when keys are configured, or leave the frozen snapshots on and say "frozen snapshot" once, on camera, so the numbers are not misrepresented.
 - The thin fixture numbers on screen are: exit cost **9.8%**, worst window **17.7%**, time **2.0 days**, max safe **$3,350**, depth **$189k**.
 - The deep fixture numbers are: exit cost **1.2%**, worst window **2.1%**, time **7.1 hours**, max safe **$36,900**, depth **$2.07M**.

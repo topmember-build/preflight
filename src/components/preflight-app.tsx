@@ -375,18 +375,20 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted/80">Demo</span>
+                <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted/80">
+                  Snapshots
+                </span>
                 <DemoChip
                   active={target?.kind === "demo" && target.value === "deep"}
                   onClick={() => runDemo("deep")}
                   label="FARTCOIN"
-                  hint="deep pool"
+                  hint="deep · 4 Dec"
                 />
                 <DemoChip
                   active={target?.kind === "demo" && target.value === "thin"}
                   onClick={() => runDemo("thin")}
                   label="WOJAK"
-                  hint="thin pool"
+                  hint="thin · 4 Dec"
                 />
 
                 <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -620,7 +622,7 @@ function ErrorPanel({ message, onDemo }: { message: string; onDemo: () => void }
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
               Add <code className="rounded bg-black/40 px-1 py-0.5 font-mono">COINGECKO_API_KEY</code>{" "}
               to <code className="rounded bg-black/40 px-1 py-0.5 font-mono">.env.local</code> and
-              restart the dev server. Demo fixtures need no key.
+              restart the dev server. Frozen snapshots need no key.
             </p>
           )}
           <button

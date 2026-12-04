@@ -82,7 +82,7 @@ Where CoinGecko does not report a metric — for example, liquidity events on a 
 - **Jupiter** — live sell quotes (`/swap/v1/quote`, token → USDC) validate the model at four sizes and provide a second price source for reconciliation. The verdict card also links straight to Jupiter with the token pair filled in.
 - **Pricing** — CoinGecko prices the onchain balances, so a wallet view can rank the same token across many pools.
 
-The demo fixtures require no wallet and no key, so judges can see the full product immediately.
+The frozen snapshots require no wallet and no key, so judges can see the full product immediately.
 
 ## Screens
 
@@ -106,7 +106,7 @@ cp .env.example .env.local   # then fill in your keys
 npm run dev
 ```
 
-Open `http://localhost:3000`. With keys configured the app opens on a live token; without keys it falls back to the built-in deep-pool and thin-pool demo fixtures, which stay available from the chips under the search box.
+Open `http://localhost:3000`. With keys configured the app opens on a live token; without keys it falls back to the built-in deep-pool and thin-pool frozen snapshots, which stay available from the chips under the search box.
 
 ### Environment variables
 
