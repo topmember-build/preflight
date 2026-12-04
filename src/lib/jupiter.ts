@@ -49,7 +49,6 @@ export async function getSellQuote({
         accept: "application/json",
         ...(hasJupiterKey() ? { "x-api-key": JUP_KEY as string } : {}),
       },
-      next: { revalidate: 10 },
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) return null;

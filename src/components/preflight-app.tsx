@@ -199,7 +199,7 @@ export function PreflightApp() {
       runMint(first.address, `${first.symbol} · ${shortAddress(first.address, 5)}`);
       return;
     }
-    const demo = /bonk/i.test(q) ? "deep" : /wojak/i.test(q) ? "thin" : null;
+    const demo = /fartcoin/i.test(q) ? "deep" : /wojak/i.test(q) ? "thin" : null;
     if (demo) runDemo(demo);
   }, [query, searchResults, runMint, runDemo]);
 
@@ -375,7 +375,7 @@ export function PreflightApp() {
                 <DemoChip
                   active={target?.kind === "demo" && target.value === "deep"}
                   onClick={() => runDemo("deep")}
-                  label="BONK"
+                  label="FARTCOIN"
                   hint="deep pool"
                 />
                 <DemoChip

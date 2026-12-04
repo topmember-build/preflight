@@ -37,7 +37,14 @@ export async function runPreflight({
     );
   }
 
+  const debug = process.env.PREFLIGHT_DEBUG === "1";
+  const startedAt = Date.now();
+  const mark = (stage: string) => {
+    if (debug) console.log(`[preflight] ${stage} +${Date.now() - startedAt}ms`);
+  };
+
   const bundle = await getTokenBundle(mint);
+  mark("bundle");
   const token = normalizeToken(bundle.tokenData, bundle.info);
   const pools = normalizeCgPools(bundle.tokenData, bundle.pools);
 
@@ -182,17 +189,20 @@ export async function runPortfolio({
       decimals: 9,
       priceUsd: prices[SOL_MINT] ?? 0,
     },
-    ...tokens.map((t) => ({
-      mint: t.mint,
-      name: t.mint,
-      symbol: "TOKEN",
-      amount: t.amount,
-      decimals: t.decimals,
-      priceUsd: prices[t.mint] ?? 0,
-    })),
+    ...tokens
+      .filter((t) => t.mint !== SOL_MINT)
+      .map((t) => ({
+        mint: t.mint,
+        name: t.mint,
+        symbol: "TOKEN",
+        amount: t.amount,
+        decimals: t.decimals,
+        priceUsd: prices[t.mint] ?? 0,
+      })),
   ].filter((p) => p.amount > 0 && p.priceUsd > 0);
 
-  const skipped = tokens.length - raw.filter((p) => p.mint !== SOL_MINT).length;
+  const pricedMints = new Set(raw.filter((p) => p.mint !== SOL_MINT).map((p) => p.mint));
+  const skipped = tokens.filter((t) => t.mint !== SOL_MINT && !pricedMints.has(t.mint)).length;
 
   raw.sort((a, b) => b.amount * b.priceUsd - a.amount * a.priceUsd);
   const top = raw.slice(0, 8);

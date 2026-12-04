@@ -396,7 +396,54 @@ function PoolsTable({
           No DEX pool was found for this mint. There is no onchain exit to size.
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <>
+          <div className="mt-4 space-y-3 sm:hidden">
+          {pools.map((pool) => {
+            const alloc = exit.pools.find((p) => p.address === pool.address);
+            const share = alloc && sizeUsd > 0 ? alloc.sizeUsd / sizeUsd : 0;
+            return (
+              <div key={pool.address} className="rounded-xl border border-line/60 p-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-[12px] font-medium text-white/90">
+                      {pool.name}
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-muted">
+                      <span className="uppercase tracking-wide">{pool.dex}</span>
+                      <span className="mx-1 text-white/15">/</span>
+                      <span className="font-mono">{formatUsd(pool.depthUsd, { compact: true })} depth</span>
+                    </div>
+                  </div>
+                  <span
+                    className={cn(
+                      "tnum shrink-0 font-mono text-[12px]",
+                      (alloc?.cost ?? 0) > 0.05
+                        ? "text-nogo"
+                        : (alloc?.cost ?? 0) > 0.02
+                          ? "text-caution"
+                          : "text-white/75",
+                    )}
+                  >
+                    {formatPct(alloc?.cost ?? 0)}
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                    <div
+                      className="h-full rounded-full bg-lime/70"
+                      style={{ width: `${Math.max(2, share * 100)}%` }}
+                    />
+                  </div>
+                  <span className="tnum text-[10px] text-muted">
+                    {formatPct(share, 0)} of size
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[520px] border-collapse text-[12px]">
             <thead>
               <tr className="text-left text-[9.5px] uppercase tracking-[0.14em] text-muted">
@@ -458,6 +505,7 @@ function PoolsTable({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       {pools.length > 0 && (

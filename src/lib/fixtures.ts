@@ -11,9 +11,9 @@ import { buildRiskFlags, confidenceFor } from "./risk";
 
 export const DEMO_TOKENS = {
   deep: {
-    mint: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-    name: "Bonk",
-    symbol: "BONK",
+    mint: "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    name: "Fartcoin",
+    symbol: "FARTCOIN",
     label: "Deep pool",
   },
   thin: {
@@ -28,7 +28,7 @@ type Fixture = {
   token: TokenMeta;
   pools: Pool[];
   events: { kind: "add" | "remove"; volumeUsd: number; timestamp: string }[];
-  volumeTrend: { last24hUsd: number; prior6dAvgUsd: number; changePct: number };
+  volumeTrend: { last24hUsd: number; prior6dAvgUsd: number; changePct: number } | null;
 };
 
 const now = () => new Date().toISOString();
@@ -70,86 +70,115 @@ function pool(overrides: Partial<Pool> & Pick<Pool, "address" | "dex" | "name" |
   };
 }
 
-const BONK: Fixture = {
+/**
+ * Snapshot of Fartcoin's largest pools, taken 2026-12-04 from the CoinGecko
+ * Onchain API. Numbers are frozen so the demo is reproducible; the live mint
+ * in the header is real and can be run through the live path at any time.
+ */
+const FARTCOIN: Fixture = {
   token: token({
     address: DEMO_TOKENS.deep.mint,
-    name: "Bonk",
-    symbol: "BONK",
-    decimals: 5,
-    priceUsd: 0.000032,
-    totalReserveUsd: 12_000_000,
-    volume24hUsd: 80_000_000,
-    gtScore: 78,
+    name: "Fartcoin",
+    symbol: "Fartcoin",
+    decimals: 6,
+    priceUsd: 0.06880481457,
+    totalReserveUsd: 4_530_694,
+    volume24hUsd: 979_104,
+    gtScore: 79.6,
     gtVerified: true,
-    holderCount: 742_000,
-    top10Pct: 28,
-    holderDistribution: { top_10: "28.0", "11_20": "8.0", "21_40": "9.0", rest: "55.0" },
+    holderCount: 188_107,
+    top10Pct: 33.86,
+    holderDistribution: {
+      top_10: "33.8613",
+      "11_20": "13.4552",
+      "21_40": "16.0234",
+      rest: "36.6601",
+    },
     mintAuthority: "no",
     freezeAuthority: "no",
-    honeypot: false,
-    developerHoldingPct: 1.2,
+    honeypot: "unknown",
+    developerHoldingPct: 0,
   }),
   pools: [
     pool({
-      address: "bonk-raydium",
+      address: "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
       dex: "Raydium",
-      name: "BONK / SOL",
+      name: "Fartcoin / SOL",
       baseTokenAddress: DEMO_TOKENS.deep.mint,
       quoteTokenAddress: "So11111111111111111111111111111111111111112",
-      baseTokenSymbol: "BONK",
+      baseTokenSymbol: "Fartcoin",
       quoteTokenSymbol: "SOL",
-      baseTokenPriceUsd: 0.000032,
-      quoteTokenPriceUsd: 200,
-      reserveUsd: 6_000_000,
-      volume24hUsd: 50_000_000,
-      volume1hUsd: 2_083_333,
-      volume6hUsd: 12_500_000,
+      baseTokenPriceUsd: 0.06880481457,
+      quoteTokenPriceUsd: 60.926164,
+      reserveUsd: 3_988_098,
+      depthUsd: 1_995_226,
+      volume24hUsd: 626_508,
+      volume1hUsd: 37_407,
+      volume6hUsd: 254_945,
       feePct: 0.25,
-      lockedLiquidityPct: 80,
-      createdAt: "2024-01-01T00:00:00Z",
+      lockedLiquidityPct: null,
+      createdAt: "2024-10-18T06:09:47Z",
     }),
     pool({
-      address: "bonk-orca",
+      address: "Tuy6gMupGQN7wCZ8rVP1EuLRYB132VSo9Smy4AJvQgn",
       dex: "Orca",
-      name: "BONK / USDC",
-      baseTokenAddress: DEMO_TOKENS.deep.mint,
-      quoteTokenAddress: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      baseTokenSymbol: "BONK",
-      quoteTokenSymbol: "USDC",
-      baseTokenPriceUsd: 0.000032,
-      quoteTokenPriceUsd: 1,
-      reserveUsd: 4_000_000,
-      volume24hUsd: 20_000_000,
-      volume1hUsd: 833_333,
-      volume6hUsd: 5_000_000,
-      feePct: 0.3,
-      lockedLiquidityPct: 70,
-      createdAt: "2024-03-01T00:00:00Z",
-    }),
-    pool({
-      address: "bonk-meteora",
-      dex: "Meteora",
-      name: "BONK / SOL",
+      name: "Fartcoin / SOL",
       baseTokenAddress: DEMO_TOKENS.deep.mint,
       quoteTokenAddress: "So11111111111111111111111111111111111111112",
-      baseTokenSymbol: "BONK",
+      baseTokenSymbol: "Fartcoin",
       quoteTokenSymbol: "SOL",
-      baseTokenPriceUsd: 0.000032,
-      quoteTokenPriceUsd: 200,
-      reserveUsd: 2_000_000,
-      volume24hUsd: 10_000_000,
-      volume1hUsd: 416_667,
-      volume6hUsd: 2_500_000,
-      feePct: 0.25,
-      lockedLiquidityPct: 60,
-      createdAt: "2024-06-01T00:00:00Z",
+      baseTokenPriceUsd: 0.06908716467,
+      quoteTokenPriceUsd: 61.165514,
+      reserveUsd: 488_932,
+      depthUsd: 35_841,
+      volume24hUsd: 262_427,
+      volume1hUsd: 17_920,
+      volume6hUsd: 111_763,
+      feePct: 0.3,
+      lockedLiquidityPct: null,
+      createdAt: "2025-06-03T19:41:28Z",
+    }),
+    pool({
+      address: "6wJ7W3oHj7ex6MVFp2o26NSof3aey7U8Brs8E371WCXA",
+      dex: "Meteora",
+      name: "Fartcoin / SOL",
+      baseTokenAddress: DEMO_TOKENS.deep.mint,
+      quoteTokenAddress: "So11111111111111111111111111111111111111112",
+      baseTokenSymbol: "Fartcoin",
+      quoteTokenSymbol: "SOL",
+      baseTokenPriceUsd: 0.0687606469,
+      quoteTokenPriceUsd: 60.872562,
+      reserveUsd: 59_062,
+      depthUsd: 29_531,
+      volume24hUsd: 3_801,
+      volume1hUsd: 290,
+      volume6hUsd: 1_659,
+      feePct: 0.3,
+      lockedLiquidityPct: null,
+      createdAt: "2024-10-28T17:17:21Z",
+    }),
+    pool({
+      address: "C9U2Ksk6KKWvLEeo5yUQ7Xu46X7NzeBJtd9PBfuXaUSM",
+      dex: "Orca",
+      name: "Fartcoin / SOL",
+      baseTokenAddress: DEMO_TOKENS.deep.mint,
+      quoteTokenAddress: "So11111111111111111111111111111111111111112",
+      baseTokenSymbol: "Fartcoin",
+      quoteTokenSymbol: "SOL",
+      baseTokenPriceUsd: 0.06898280362,
+      quoteTokenPriceUsd: 60.926164,
+      reserveUsd: 114_098,
+      depthUsd: 10_427,
+      volume24hUsd: 8_910,
+      volume1hUsd: 675,
+      volume6hUsd: 3_806,
+      feePct: 0.3,
+      lockedLiquidityPct: null,
+      createdAt: "2026-05-01T00:01:49Z",
     }),
   ],
-  events: [
-    { kind: "add", volumeUsd: 500_000, timestamp: now() },
-    { kind: "remove", volumeUsd: 200_000, timestamp: now() },
-  ],
-  volumeTrend: { last24hUsd: 80_000_000, prior6dAvgUsd: 74_000_000, changePct: 8.1 },
+  events: [],
+  volumeTrend: null,
 };
 
 const WOJAK: Fixture = {
@@ -199,7 +228,7 @@ const WOJAK: Fixture = {
 };
 
 function fixtureFor(kind: string): Fixture {
-  return kind === "deep" ? BONK : WOJAK;
+  return kind === "deep" ? FARTCOIN : WOJAK;
 }
 
 export function demoPreflight(
@@ -291,25 +320,25 @@ function syntheticPosition({
 }
 
 export function demoPortfolio(address = "DemoWallet"): PortfolioResult {
-  const bonk = demoPreflight("deep", 12_400);
+  const deep = demoPreflight("deep", 12_400);
   const wojak = demoPreflight("thin", 20_000);
 
-  const bonkPosition: PortfolioPosition = {
+  const deepPosition: PortfolioPosition = {
     mint: DEMO_TOKENS.deep.mint,
-    name: "Bonk",
-    symbol: "BONK",
+    name: "Fartcoin",
+    symbol: "FARTCOIN",
     imageUrl: null,
-    decimals: 5,
-    amount: 387_500_000,
-    priceUsd: 0.000032,
+    decimals: 6,
+    amount: 180_220,
+    priceUsd: 0.06880481457,
     paperValueUsd: 12_400,
-    exitValueUsd: bonk.exit.proceedsUsd,
-    exitCost: bonk.exit.cost,
-    timeMinutes: bonk.exit.timeMinutes,
-    maxSafeSizeUsd: bonk.maxSafeSizeUsd,
-    verdict: bonk.verdict,
-    poolCount: bonk.pools.length,
-    reason: bonk.reasons[0] ?? "Exit is inside the limits",
+    exitValueUsd: deep.exit.proceedsUsd,
+    exitCost: deep.exit.cost,
+    timeMinutes: deep.exit.timeMinutes,
+    maxSafeSizeUsd: deep.maxSafeSizeUsd,
+    verdict: deep.verdict,
+    poolCount: deep.pools.length,
+    reason: deep.reasons[0] ?? "Exit is inside the limits",
   };
 
   const wojakPosition: PortfolioPosition = {
@@ -368,7 +397,7 @@ export function demoPortfolio(address = "DemoWallet"): PortfolioResult {
     timeMinutes: 1,
   });
 
-  const positions = [bonkPosition, wojakPosition, dead, usdc, sol];
+  const positions = [deepPosition, wojakPosition, dead, usdc, sol];
   const totalPaperUsd = positions.reduce((sum, p) => sum + p.paperValueUsd, 0);
   const totalExitUsd = positions.reduce((sum, p) => sum + p.exitValueUsd, 0);
 

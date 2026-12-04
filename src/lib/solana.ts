@@ -59,7 +59,7 @@ export async function getWalletTokens(owner: string): Promise<{
     const parsed = account.account.data.parsed?.info as
       | {
           mint?: string;
-          tokenAmount?: { uiAmount?: number | null; decimals?: number };
+          tokenAmount?: { uiAmount?: number | null; uiAmountString?: string; decimals?: number };
         }
       | undefined;
 
@@ -67,7 +67,7 @@ export async function getWalletTokens(owner: string): Promise<{
     const tokenAmount = parsed?.tokenAmount;
     if (!mint || !tokenAmount) continue;
 
-    const amount = Number(tokenAmount.uiAmount ?? 0);
+    const amount = Number(tokenAmount.uiAmountString ?? tokenAmount.uiAmount ?? 0);
     if (!Number.isFinite(amount) || amount <= 0) continue;
 
     const existing = byMint.get(mint);

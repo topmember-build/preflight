@@ -13,6 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ??
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
+  ),
   title: "Preflight — know your exit before you enter",
   description:
     "Paste a Solana token mint, size your position, and see what it actually costs to get out. One verdict, one max safe exit size, every input auditable.",

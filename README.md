@@ -58,7 +58,7 @@ This is deliberately a **model**, not a promise. Concentrated-liquidity ranges, 
 
 ## How the CoinGecko API is used
 
-CoinGecko is the core data source, not a decoration. Every number on the verdict card comes from the Onchain API (Pro host, `x-cg-pro-api-key`, network `solana`):
+CoinGecko is the core data source, not a decoration. Every number on the verdict card comes from the Onchain API (network `solana`). The client works with a Pro key on `pro-api.coingecko.com` (`x-cg-pro-api-key`) or a Demo key on `api.coingecko.com` (`x-cg-demo-api-key`); the host is selected by `COINGECKO_API_BASE`.
 
 | Endpoint | What Preflight uses it for |
 | --- | --- |
@@ -71,7 +71,7 @@ CoinGecko is the core data source, not a decoration. Every number on the verdict
 | `GET /onchain/simple/networks/solana/token_price/{mints}` | Batch prices for the portfolio view |
 | `GET /onchain/search/pools` | Token search by name, symbol, or mint |
 
-Data is fetched server-side only, so the API key never reaches the browser. Responses are cached with short revalidation windows (20–300s depending on the endpoint) to stay inside rate limits.
+Data is fetched server-side only, so the API key never reaches the browser. Responses are held in a small in-process TTL cache (20–300s depending on the endpoint) to stay inside rate limits; the cache is per server instance, so freshness is bounded by the intervals shown in the code.
 
 Where CoinGecko does not report a metric — for example, liquidity events on a DEX it does not cover — the UI says **"Not available for this DEX"** rather than inventing a number. That distinction is part of the product.
 

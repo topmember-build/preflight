@@ -40,11 +40,11 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 
 ## 0:50 — 1:20 · The same size on a deep pool
 
-**On screen:** click the `BONK deep pool` demo chip. Let the verdict render.
+**On screen:** click the `FARTCOIN deep pool` demo chip. Let the verdict render.
 
 **Say:**
 
-> Same $20,000, a token with real depth. Cleared. The exit costs 0.6%, takes about seven minutes, and the maximum safe exit is $106,000 — five times my position.
+> Same $20,000, a token with real depth. Cleared. The exit costs 1.2%, takes about seven hours, and the maximum safe exit is $36,900 — nearly twice my position.
 
 **On screen:** move to the exit-cost curve. Point at the vertical line at `YOUR SIZE`, then the dashed line at `MAX SAFE`.
 
@@ -58,7 +58,7 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 
 **Say:**
 
-> Preflight does not pretend there is one pool. It splits the sale across every pool by sell-side depth — here three pools, $3M, $2M and $1M — so each pool absorbs the same marginal impact.
+> Preflight does not pretend there is one pool. It splits the sale across every pool by sell-side depth — here four pools, led by a $2M Raydium book — so each pool absorbs the same marginal impact.
 >
 > Next to it, the token facts that change the exit: holder concentration, mint and freeze authority, honeypot status, locked liquidity, pool age. Any red flag blocks the verdict outright.
 
@@ -74,13 +74,13 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 
 ## 2:15 — 2:40 · The portfolio view
 
-**On screen:** switch to `Portfolio` and click `Demo wallet`. Then point at `DEAD`, `WOJAK`, and the `VALUE YOU KEEP 83.6%` tile.
+**On screen:** switch to `Portfolio` and click `Demo wallet`. Then point at `DEAD`, `WOJAK`, and the `VALUE YOU KEEP 83.5%` tile.
 
 **Say:**
 
 > The same engine runs on a whole wallet. It reads every SPL and Token-2022 balance through Helius, prices each token with CoinGecko, and ranks positions by value locked on exit.
 >
-> This wallet shows $42,900 on paper and $35,877 if it sold today. One dead token accounts for most of the gap. Click any row and it opens the full preflight for that mint.
+> This wallet shows $42,900 on paper and $35,831 if it sold today. One dead token accounts for most of the gap. Click any row and it opens the full preflight for that mint.
 
 ## 2:40 — 3:00 · Close
 
@@ -101,4 +101,4 @@ Keep the app in the front tab. Move the cursor slowly and deliberately; do not s
 - Do not add background music louder than the voice. If there is no voiceover, add captions with the lines above.
 - Verify before recording: `/api/health` shows `coingecko: true` when keys are configured, or leave the demo fixtures on and say "demo fixture" once, on camera, so the numbers are not misrepresented.
 - The thin fixture numbers on screen are: exit cost **9.8%**, worst window **17.7%**, time **2.0 days**, max safe **$3,350**, depth **$189k**.
-- The deep fixture numbers are: exit cost **0.6%**, worst window **0.9%**, time **7 min**, max safe **$106,100**, depth **$6M**.
+- The deep fixture numbers are: exit cost **1.2%**, worst window **2.1%**, time **7.1 hours**, max safe **$36,900**, depth **$2.07M**.

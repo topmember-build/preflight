@@ -3,6 +3,16 @@ import type { Pool, SearchResult, TokenMeta } from "./types";
 const CG_BASE = process.env.COINGECKO_API_BASE ?? "https://pro-api.coingecko.com/api/v3";
 const CG_KEY = process.env.COINGECKO_API_KEY;
 
+function isDemoHost(base: string): boolean {
+  try {
+    return new URL(base).hostname === "api.coingecko.com";
+  } catch {
+    return false;
+  }
+}
+
+const CG_KEY_HEADER = isDemoHost(CG_BASE) ? "x-cg-demo-api-key" : "x-cg-pro-api-key";
+
 export class CoingeckoError extends Error {
   status: number;
   path: string;
@@ -30,6 +40,15 @@ export function hasCoingeckoKey(): boolean {
 
 type QueryValue = string | number | boolean | undefined | null;
 
+/**
+ * Small in-process TTL cache. Next's fetch cache is not used because Cache
+ * Components changes its semantics; a bounded map keeps the same short
+ * revalidation windows without depending on that layer. On Vercel this is
+ * per-instance, which is exactly the freshness the UI claims.
+ */
+const cgCache = new Map<string, { at: number; data: unknown }>();
+const CG_CACHE_MAX = 250;
+
 async function cg<T>(
   path: string,
   params: Record<string, QueryValue> = {},
@@ -43,13 +62,15 @@ async function cg<T>(
     url.searchParams.set(key, String(value));
   }
 
+  const cacheKey = url.toString();
+  const hit = cgCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < revalidate * 1000) return hit.data as T;
+
   const response = await fetch(url, {
     headers: {
       accept: "application/json",
-      [CG_BASE.includes("api.coingecko.com") ? "x-cg-demo-api-key" : "x-cg-pro-api-key"]:
-        CG_KEY as string,
+      [CG_KEY_HEADER]: CG_KEY as string,
     },
-    next: { revalidate },
     signal: AbortSignal.timeout(15_000),
   });
 
@@ -63,7 +84,10 @@ async function cg<T>(
     );
   }
 
-  return (await response.json()) as T;
+  const data = (await response.json()) as T;
+  if (cgCache.size >= CG_CACHE_MAX) cgCache.clear();
+  cgCache.set(cacheKey, { at: Date.now(), data });
+  return data;
 }
 
 /* ------------------------------------------------------------------ */
