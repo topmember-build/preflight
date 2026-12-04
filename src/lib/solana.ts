@@ -13,14 +13,19 @@ export class SolanaError extends Error {
 }
 
 export function hasHeliusRpc(): boolean {
-  const url = process.env.HELIUS_RPC_URL;
-  return typeof url === "string" && url.trim().length > 0;
+  return rpcUrl() !== null;
+}
+
+/** Accept HELIUS_RPC_URL or the shorter SOLANA_RPC_URL alias. */
+function rpcUrl(): string | null {
+  const url = process.env.HELIUS_RPC_URL ?? process.env.SOLANA_RPC_URL;
+  return typeof url === "string" && url.trim().length > 0 ? url.trim() : null;
 }
 
 let cached: Connection | null = null;
 
 function getConnection(): Connection {
-  const url = process.env.HELIUS_RPC_URL;
+  const url = rpcUrl();
   if (!url) throw new SolanaError("HELIUS_RPC_URL is not set");
   if (!cached) cached = new Connection(url, "confirmed");
   return cached;

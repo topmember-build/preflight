@@ -28,6 +28,12 @@ export const metadata: Metadata = {
       "Exit-risk preflight for Solana long-tail tokens. One verdict and one max safe exit size, computed from live pool depth and volume.",
     type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Preflight — know your exit before you enter",
+    description:
+      "Exit-risk preflight for Solana long-tail tokens. One verdict and one max safe exit size, computed from live pool depth and volume.",
+  },
 };
 
 export const viewport: Viewport = {

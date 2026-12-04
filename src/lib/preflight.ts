@@ -1,4 +1,5 @@
 import type {
+  Pool,
   PortfolioPosition,
   PortfolioResult,
   PreflightResult,
@@ -46,18 +47,20 @@ export async function runPreflight({
   const bundle = await getTokenBundle(mint);
   mark("bundle");
   const token = normalizeToken(bundle.tokenData, bundle.info);
-  const pools = normalizeCgPools(bundle.tokenData, bundle.pools);
+  const allPools = normalizeCgPools(bundle.tokenData, bundle.pools);
+  const pools = allPools.filter((pool) => routesToMajor(pool, mint));
+  const excludedPools = allPools.length - pools.length;
 
-  if (token.priceUsd <= 0 && pools[0]) {
-    const top = pools[0];
+  if (token.priceUsd <= 0 && (pools[0] ?? allPools[0])) {
+    const top = pools[0] ?? allPools[0];
     if (top.baseTokenAddress === mint) token.priceUsd = top.baseTokenPriceUsd;
     else if (top.quoteTokenAddress === mint) token.priceUsd = top.quoteTokenPriceUsd;
   }
   if (token.totalReserveUsd <= 0) {
-    token.totalReserveUsd = pools.reduce((sum, p) => sum + p.reserveUsd, 0);
+    token.totalReserveUsd = allPools.reduce((sum, p) => sum + p.reserveUsd, 0);
   }
   if (token.volume24hUsd <= 0) {
-    token.volume24hUsd = pools.reduce((sum, p) => sum + p.volume24hUsd, 0);
+    token.volume24hUsd = allPools.reduce((sum, p) => sum + p.volume24hUsd, 0);
   }
 
   const topPool = pools[0];
@@ -102,8 +105,16 @@ export async function runPreflight({
   if (confidence === "low") {
     warnings.push("Thin data: fewer than two pools or low volume. Treat the number as directional.");
   }
-  if (pools.length === 0) {
+  if (allPools.length === 0) {
     warnings.push("No DEX pool was found for this mint. The position may not be sellable onchain.");
+  }
+  if (excludedPools > 0) {
+    warnings.push(
+      `${excludedPools} token-token pool${excludedPools === 1 ? "" : "s"} excluded: they do not route directly to SOL, USDC or USDT.`,
+    );
+  }
+  if (allPools.length > 0 && pools.length === 0) {
+    warnings.push("No pool routes directly to SOL, USDC or USDT. There is no direct cash exit to size.");
   }
   if (!validation) {
     warnings.push("Live Jupiter validation was unavailable; the model is the only estimate.");
@@ -128,6 +139,18 @@ export async function runPreflight({
     dataAsOf: new Date().toISOString(),
     source: "live",
   };
+}
+
+const EXIT_MAJORS = new Set([SOL_MINT, USDC_MINT, USDT_MINT]);
+
+/**
+ * A cash exit needs the other side of the pool to be a major asset. A
+ * FARTCOIN/BUTTCOIN pool is not a route to USD, even when its depth is real.
+ */
+function routesToMajor(pool: Pool, mint: string): boolean {
+  if (pool.baseTokenAddress === mint) return EXIT_MAJORS.has(pool.quoteTokenAddress);
+  if (pool.quoteTokenAddress === mint) return EXIT_MAJORS.has(pool.baseTokenAddress);
+  return false;
 }
 
 function syntheticLiquidPosition({
@@ -220,7 +243,9 @@ export async function runPortfolio({
       try {
         const bundle = await getTokenBundle(item.mint);
         const token = normalizeToken(bundle.tokenData, bundle.info);
-        const pools = normalizeCgPools(bundle.tokenData, bundle.pools);
+        const pools = normalizeCgPools(bundle.tokenData, bundle.pools).filter((pool) =>
+          routesToMajor(pool, item.mint),
+        );
 
         if (pools.length === 0) {
           return {

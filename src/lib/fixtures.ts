@@ -32,6 +32,7 @@ type Fixture = {
 };
 
 const now = () => new Date().toISOString();
+const DEMO_SNAPSHOT = "2026-12-04T21:00:00.000Z";
 
 function token(overrides: Partial<TokenMeta> & Pick<TokenMeta, "address" | "name" | "symbol" | "decimals" | "priceUsd">): TokenMeta {
   return {
@@ -277,7 +278,7 @@ export function demoPreflight(
     ],
     validation: null,
     reconciliation: null,
-    dataAsOf: now(),
+    dataAsOf: DEMO_SNAPSHOT,
     source: "demo",
   };
 }
@@ -406,8 +407,8 @@ export function demoPortfolio(address = "DemoWallet"): PortfolioResult {
     totalPaperUsd,
     totalExitUsd,
     positions,
-    dataAsOf: now(),
+    dataAsOf: DEMO_SNAPSHOT,
     source: "demo",
-    warnings: ["Demo wallet — not live onchain data."],
+    warnings: ["Demo wallet - not live onchain data."],
   };
 }

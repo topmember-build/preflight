@@ -30,11 +30,13 @@ const PARTICIPATION = [0.01, 0.02, 0.05, 0.1, 0.2];
 
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-export function PreflightApp() {
+export function PreflightApp({ live = false }: { live?: boolean }) {
   const wallet = useSolanaWallet();
 
   const [tab, setTab] = useState<Tab>("preflight");
-  const [target, setTarget] = useState<Target | null>({ kind: "demo", value: "deep" });
+  const [target, setTarget] = useState<Target | null>(
+    live ? { kind: "mint", value: DEMO_TOKENS.deep.mint } : { kind: "demo", value: "deep" },
+  );
   const [sizeText, setSizeText] = useState("20000");
   const [participation, setParticipation] = useState(0.05);
   const [result, setResult] = useState<PreflightResult | null>(null);
@@ -42,7 +44,9 @@ export function PreflightApp() {
   const [error, setError] = useState<string | null>(null);
   const [autoDemoWallet, setAutoDemoWallet] = useState(false);
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(
+    live ? `${DEMO_TOKENS.deep.symbol} · ${shortAddress(DEMO_TOKENS.deep.mint, 5)}` : "",
+  );
   const [searchEnabled, setSearchEnabled] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -452,11 +456,41 @@ export function PreflightApp() {
       <footer className="border-t border-line/70">
         <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-2 px-4 py-5 text-[10.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Market data by CoinGecko</span>
+            <span>
+              Market data by{" "}
+              <a
+                href="https://www.coingecko.com/en/api"
+                target="_blank"
+                rel="noreferrer"
+                className="text-white/70 underline-offset-2 hover:text-lime hover:underline"
+              >
+                CoinGecko
+              </a>
+            </span>
             <span className="hidden h-3 w-px bg-line sm:block" />
-            <span>Routes by Jupiter</span>
+            <span>
+              Routes by{" "}
+              <a
+                href="https://jup.ag"
+                target="_blank"
+                rel="noreferrer"
+                className="text-white/70 underline-offset-2 hover:text-lime hover:underline"
+              >
+                Jupiter
+              </a>
+            </span>
             <span className="hidden h-3 w-px bg-line sm:block" />
-            <span>Balances by Helius</span>
+            <span>
+              Balances by{" "}
+              <a
+                href="https://www.helius.dev"
+                target="_blank"
+                rel="noreferrer"
+                className="text-white/70 underline-offset-2 hover:text-lime hover:underline"
+              >
+                Helius
+              </a>
+            </span>
           </div>
           <span>
             Estimates, not advice. Liquidity and prices move before your transaction lands.

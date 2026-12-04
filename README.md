@@ -106,7 +106,7 @@ cp .env.example .env.local   # then fill in your keys
 npm run dev
 ```
 
-Open `http://localhost:3000`. With no keys, the app loads the built-in deep-pool and thin-pool demo fixtures.
+Open `http://localhost:3000`. With keys configured the app opens on a live token; without keys it falls back to the built-in deep-pool and thin-pool demo fixtures, which stay available from the chips under the search box.
 
 ### Environment variables
 
@@ -114,7 +114,7 @@ Open `http://localhost:3000`. With no keys, the app loads the built-in deep-pool
 | --- | --- | --- |
 | `COINGECKO_API_KEY` | For live data | CoinGecko API key (Pro or Demo) |
 | `COINGECKO_API_BASE` | No | Override the host. Defaults to `https://pro-api.coingecko.com/api/v3`; set `https://api.coingecko.com/api/v3` for a Demo key |
-| `HELIUS_RPC_URL` | For portfolio | Helius RPC endpoint for wallet balances |
+| `HELIUS_RPC_URL` | For portfolio | Helius RPC endpoint for wallet balances (`SOLANA_RPC_URL` is accepted as an alias) |
 | `JUPITER_API_KEY` | No | Live route validation and price reconciliation |
 | `JUPITER_API_BASE` | No | Override the Jupiter host |
 

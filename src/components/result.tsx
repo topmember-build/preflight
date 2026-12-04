@@ -95,9 +95,17 @@ function severityDot(severity: RiskSeverity) {
   );
 }
 
+function poolsUsedInExit(result: PreflightResult): Pool[] {
+  const byAddress = new Map(result.pools.map((pool) => [pool.address, pool]));
+  return result.exit.pools
+    .map((allocation) => byAddress.get(allocation.address))
+    .filter((pool): pool is Pool => Boolean(pool));
+}
+
 export function PreflightResultView({ result }: { result: PreflightResult }) {
   const tone = TONE[result.verdict];
-  const totalDepth = result.pools.reduce((sum, p) => sum + p.depthUsd, 0);
+  const usedPools = poolsUsedInExit(result);
+  const totalDepth = usedPools.reduce((sum, p) => sum + p.depthUsd, 0);
   const worst = result.stress.reduce((a, b) => (b.cost > a.cost ? b : a), result.stress[0]);
   const lost = Math.max(0, result.sizeUsd - result.exit.proceedsUsd);
   const overSafe = result.maxSafeSizeUsd > 0 && result.sizeUsd > result.maxSafeSizeUsd;
@@ -147,10 +155,15 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
                 {result.source === "live" ? "live data" : "demo fixture"}
               </span>
               <span className="tnum text-[10px] text-muted">
-                {new Date(result.dataAsOf).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                {result.source === "live"
+                  ? new Date(result.dataAsOf).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : `${new Date(result.dataAsOf).toLocaleDateString([], {
+                      day: "numeric",
+                      month: "short",
+                    })} snapshot`}
               </span>
             </div>
           </div>
@@ -247,7 +260,7 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
           <Stat
             label="Sell-side depth"
             value={formatUsd(totalDepth, { compact: true })}
-            sub={`${result.pools.length} pool${result.pools.length === 1 ? "" : "s"} · ${formatUsd(
+            sub={`${usedPools.length} pool${usedPools.length === 1 ? "" : "s"} · ${formatUsd(
               result.exit.hourlyVolumeUsd,
               { compact: true },
             )}/h volume`}
@@ -283,7 +296,7 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
           </div>
         </div>
         <ExitCurve
-          pools={result.pools}
+          pools={usedPools}
           sizeUsd={result.sizeUsd}
           maxSafeUsd={result.maxSafeSizeUsd}
           verdict={result.verdict}
@@ -292,7 +305,7 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
 
       <div className="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
         <div className="min-w-0 space-y-3">
-          <PoolsTable pools={result.pools} sizeUsd={result.sizeUsd} exit={result.exit} />
+          <PoolsTable pools={usedPools} sizeUsd={result.sizeUsd} exit={result.exit} />
           <VerdictRules />
         </div>
         <RiskList result={result} />
@@ -393,7 +406,7 @@ function PoolsTable({
 
       {pools.length === 0 ? (
         <div className="mt-5 rounded-xl border border-nogo/20 bg-nogo/[0.06] p-4 text-[12px] text-nogo/90">
-          No DEX pool was found for this mint. There is no onchain exit to size.
+          No pool routes to SOL, USDC or USDT. There is no direct cash exit to size.
         </div>
       ) : (
         <>
@@ -704,9 +717,10 @@ function ModelCheck({ result }: { result: PreflightResult }) {
 }
 
 function MathDrawer({ result }: { result: PreflightResult }) {
-  const totalDepth = result.pools.reduce((sum, p) => sum + p.depthUsd, 0);
+  const usedPools = poolsUsedInExit(result);
+  const totalDepth = usedPools.reduce((sum, p) => sum + p.depthUsd, 0);
   const weightedFee =
-    result.pools.reduce((sum, p) => sum + (p.feePct ?? 0) / 100, 0) / Math.max(1, result.pools.length);
+    usedPools.reduce((sum, p) => sum + (p.feePct ?? 0) / 100, 0) / Math.max(1, usedPools.length);
 
   return (
     <details className="group rounded-2xl border border-line bg-panel">
@@ -732,7 +746,7 @@ function MathDrawer({ result }: { result: PreflightResult }) {
               <Row k="Hourly volume V" v={`${formatUsd(result.exit.hourlyVolumeUsd)}/h`} />
               <Row k="Participation p" v={formatPct(result.participation, 0)} />
               <Row k="Avg. pool fee" v={formatPctPoints(weightedFee * 100, 2)} />
-              <Row k="Pools" v={String(result.pools.length)} />
+              <Row k="Pools" v={String(usedPools.length)} />
               <Row k="Your size S" v={formatUsd(result.sizeUsd)} />
             </dl>
           </div>
