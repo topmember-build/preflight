@@ -4,9 +4,9 @@ Record at 1440×900 (or 1920×1080), browser zoom 100%, no bookmarks bar. Two ta
 
 Pre-open these tabs:
 
-1. `https://<your-app>.vercel.app/?demo=thin&size=20000`: thin pool, no-go
-2. `https://<your-app>.vercel.app/?demo=deep&size=20000`: deep pool, cleared
-3. `https://<your-app>.vercel.app/?tab=portfolio&demo=deep`: portfolio view
+1. `https://try-preflight.vercel.app/?demo=thin&size=20000`: thin pool, no-go
+2. `https://try-preflight.vercel.app/?demo=deep&size=20000`: deep pool, cleared
+3. `https://try-preflight.vercel.app/?tab=portfolio&demo=deep`: portfolio view
 
 Keep the app in the front tab. Move the cursor slowly and deliberately; do not scroll past the verdict card while talking.
 
