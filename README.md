@@ -6,7 +6,7 @@ Preflight is an exit-risk and position-sizing tool for long-tail Solana tokens. 
 
 It is built for the question that most trading tools never answer: *if I buy this, who is on the other side when I sell?*
 
-> Live app: `TODO: Vercel URL`
+> Live app: <https://try-preflight.vercel.app>
 > Demo video: `TODO: 3-minute walkthrough`
 > Built for the Coingecko **Long Tail: Trading & Financial Markets** hackathon on Superteam Earn.
 > Source: <https://github.com/topmember-build/preflight>

@@ -11,7 +11,7 @@ Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Su
 
 | Requirement | Status | Where |
 | --- | --- | --- |
-| Live app | TODO | Vercel production URL |
+| Live app | Done | <https://try-preflight.vercel.app> |
 | Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
 | 3-minute demo video | TODO | Script in `docs/DEMO.md` |
 | README with setup | Done | `README.md` → *Run locally* |
