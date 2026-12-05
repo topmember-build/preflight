@@ -100,7 +100,7 @@ The 3-minute demo script, with the exact numbers each fixture produces, is in [`
 ## Run locally
 
 ```bash
-git clone <repo>
+git clone https://github.com/topmember-build/preflight.git
 cd preflight
 npm install
 cp .env.example .env.local   # then fill in your keys
@@ -120,6 +120,10 @@ Open `http://localhost:3000`. With keys configured the app opens on a live token
 | `JUPITER_API_BASE` | No | Override the Jupiter host |
 
 Copy `.env.example` to `.env.local`. `.env.local` is git-ignored; no keys are committed.
+
+### Deploy
+
+See [docs/DEPLOY.md](docs/DEPLOY.md) for the Vercel dashboard and CLI paths, the production environment variables and the post-deploy smoke test.
 
 ### Scripts
 
