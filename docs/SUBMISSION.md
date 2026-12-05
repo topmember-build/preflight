@@ -4,15 +4,15 @@ Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Su
 
 ## Deadline
 
-- **Analyst access form:** 12 Dec 2026 — <https://tally.so/r/4arjxO>
-- **Submission:** 15 Dec 2026, 23:59 UTC — <https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data>
+- **Analyst access form:** 12 Dec 2026: <https://tally.so/r/4arjxO>
+- **Submission:** 15 Dec 2026, 23:59 UTC: <https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data>
 
 ## Required deliverables
 
 | Requirement | Status | Where |
 | --- | --- | --- |
 | Live app | TODO | Vercel production URL |
-| Public GitHub repo | TODO | `github.com/<you>/preflight` |
+| Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
 | 3-minute demo video | TODO | Script in `docs/DEMO.md` |
 | README with setup | Done | `README.md` → *Run locally* |
 | `.env.example` | Done | `.env.example` |
@@ -30,7 +30,7 @@ Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Su
 | CoinGecko is core | Every verdict input comes from the Onchain API: per-side pool liquidity, fees, volume, holders, authorities, OHLCV, liquidity events. |
 | Solana is meaningful | Injected wallet, real SPL/Token-2022 balances over Helius, Jupiter executable quotes, Jupiter deep link. |
 | User-friendly | One input, one size, one verdict; frozen snapshots work with no key. |
-| Numbers are right | Constant-product model with sell-side depth, fee compounding, multi-pool split, bisection, live-quote reconciliation, 20 unit tests. |
+| Numbers are right | Constant-product model with sell-side depth, fee compounding, multi-pool split, bisection, live-quote reconciliation, 22 unit tests. |
 | Risk visible | Verdict, worst window, risk flags, confidence, assumptions, math drawer. |
 
 ## Pre-submission checks
@@ -55,10 +55,10 @@ npm run build
 
 ## Video outline (details in `docs/DEMO.md`)
 
-1. 0:00–0:20 — the problem: paper liquidity vs real exit
-2. 0:20–0:50 — NO-GO verdict, max safe exit, stress
-3. 0:50–1:20 — CLEARED on a deep pool, exit curve
-4. 1:20–1:50 — multi-pool allocation, risk flags
-5. 1:50–2:15 — math drawer, Jupiter reconciliation
-6. 2:15–2:40 — portfolio exit view
-7. 2:40–3:00 — CoinGecko + Solana stack, close
+1. 0:00 to 0:20: the problem: paper liquidity vs real exit
+2. 0:20 to 0:50: NO-GO verdict, max safe exit, stress
+3. 0:50 to 1:20: CLEARED on a deep pool, exit curve
+4. 1:20 to 1:50: multi-pool allocation, risk flags
+5. 1:50 to 2:15: math drawer, Jupiter reconciliation
+6. 2:15 to 2:40: portfolio exit view
+7. 2:40 to 3:00: CoinGecko + Solana stack, close

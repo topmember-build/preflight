@@ -430,24 +430,33 @@ export async function getTopPools(mint: string): Promise<CgPoolsResponse | null>
 }
 
 export async function getTokenPrices(mints: string[]): Promise<Record<string, number>> {
-  const unique = [...new Set(mints.filter(Boolean))].slice(0, 100);
+  // The onchain price endpoint accepts a comma-separated list. A busy wallet can
+  // hold thousands of mints, so price the first 400 in batches of 100. Order is
+  // controlled by the caller, which puts the likely-real tokens first.
+  const unique = [...new Set(mints.filter(Boolean))].slice(0, 400);
   if (unique.length === 0) return {};
 
-  const response = await cg<CgSimplePrice>(
-    `/onchain/simple/networks/solana/token_price/${unique.map(encodeURIComponent).join(",")}`,
-    {
-      include_24hr_vol: true,
-      include_total_reserve_in_usd: true,
-      include_inactive_source: true,
-    },
-    20,
-  );
-
-  const raw = response.data.attributes.token_prices ?? {};
   const out: Record<string, number> = {};
-  for (const [mint, value] of Object.entries(raw)) {
-    const n = Number.parseFloat(value);
-    if (Number.isFinite(n)) out[mint] = n;
+  for (let i = 0; i < unique.length; i += 100) {
+    const batch = unique.slice(i, i + 100);
+    try {
+      const response = await cg<CgSimplePrice>(
+        `/onchain/simple/networks/solana/token_price/${batch.map(encodeURIComponent).join(",")}`,
+        {
+          include_24hr_vol: true,
+          include_total_reserve_in_usd: true,
+          include_inactive_source: true,
+        },
+        20,
+      );
+      const raw = response.data.attributes.token_prices ?? {};
+      for (const [mint, value] of Object.entries(raw)) {
+        const n = Number.parseFloat(value);
+        if (Number.isFinite(n)) out[mint] = n;
+      }
+    } catch {
+      // Keep the batches that succeeded. A partial price set beats a 500.
+    }
   }
   return out;
 }

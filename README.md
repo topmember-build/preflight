@@ -2,15 +2,16 @@
 
 **Know your exit before you enter.**
 
-Preflight is an exit-risk and position-sizing tool for long-tail Solana tokens. Paste a mint, enter the size you want to trade, and it returns one verdict — `CLEARED`, `CAUTION`, or `NO-GO` — plus the largest position you can actually get out of without paying more than 2% or waiting more than a day.
+Preflight is an exit-risk and position-sizing tool for long-tail Solana tokens. Paste a mint, enter the size you want to trade, and it returns one verdict, `CLEARED`, `CAUTION`, or `NO-GO`, plus the largest position you can actually get out of without paying more than 2% or waiting more than a day.
 
 It is built for the question that most trading tools never answer: *if I buy this, who is on the other side when I sell?*
 
-> Live app: `TODO — Vercel URL`
-> Demo video: `TODO — 3-minute walkthrough`
+> Live app: `TODO: Vercel URL`
+> Demo video: `TODO: 3-minute walkthrough`
 > Built for the Coingecko **Long Tail: Trading & Financial Markets** hackathon on Superteam Earn.
+> Source: <https://github.com/topmember-build/preflight>
 
-![Preflight — no-go verdict on a thin pool](docs/screenshot-no-go.png)
+![Preflight: no-go verdict on a thin pool](docs/screenshot-no-go.png)
 
 ---
 
@@ -25,9 +26,9 @@ Existing tools show *price*. Preflight shows *exit*: the cost, the time, the dep
 - **One verdict.** Deterministic rules, no hidden AI score. A red flag or a broken exit limit produces `NO-GO`.
 - **Max safe exit.** The largest size that clears a 2% exit-cost limit and a 24-hour exit-time limit, solved by bisection over the same model.
 - **Where the size goes.** Splits the sale across up to eight pools by sell-side depth and shows per-pool impact, fee, and cost.
-- **Worst window.** Stress-tests depth −50%, volume −50%, and both together.
+- **Worst window.** Stress-tests depth -50%, volume -50%, and both together.
 - **Live validation.** Fetches executable Jupiter quotes at four sizes and reports the median gap between the model and the route, plus a CoinGecko-vs-Jupiter price reconciliation.
-- **Portfolio exit view.** Reads every SPL and Token-2022 balance from a wallet and ranks positions by value locked on exit — the difference between paper value and what you would actually receive.
+- **Portfolio exit view.** Reads every SPL and Token-2022 balance from a wallet and ranks positions by value locked on exit, the difference between paper value and what you would actually receive.
 - **Auditable.** A "Show the math" drawer exposes every input and formula used for the verdict.
 
 ## How the model works
@@ -38,12 +39,12 @@ For a constant-product pool with **sell-side depth `D`** and sale size **`S`**, 
 impact(S) = S / (D + S)
 ```
 
-Depth is the USD liquidity on the side you sell into — the quote side when you hold the base token. CoinGecko reports each side separately (`base_token_liquidity_usd`, `quote_token_liquidity_usd`); using whole-pool TVL would understate impact by roughly half, so Preflight uses the correct side.
+Depth is the USD liquidity on the side you sell into, the quote side when you hold the base token. CoinGecko reports each side separately (`base_token_liquidity_usd`, `quote_token_liquidity_usd`); using whole-pool TVL would understate impact by roughly half, so Preflight uses the correct side.
 
 Fees compound on the post-impact amount:
 
 ```
-cost(S) = 1 − (1 − impact(S)) × (1 − fee)
+cost(S) = 1 - (1 - impact(S)) × (1 - fee)
 ```
 
 Time to exit assumes you sell at a configurable participation rate of hourly volume (5% by default):
@@ -71,16 +72,16 @@ CoinGecko is the core data source, not a decoration. Every number on the verdict
 | `GET /onchain/simple/networks/solana/token_price/{mints}` | Batch prices for the portfolio view |
 | `GET /onchain/search/pools` | Token search by name, symbol, or mint |
 
-Data is fetched server-side only, so the API key never reaches the browser. Responses are held in a small in-process TTL cache (20–300s depending on the endpoint) to stay inside rate limits; the cache is per server instance, so freshness is bounded by the intervals shown in the code.
+Data is fetched server-side only, so the API key never reaches the browser. Responses are held in a small in-process TTL cache (20 to 300s depending on the endpoint) to stay inside rate limits; the cache is per server instance, so freshness is bounded by the intervals shown in the code.
 
-Where CoinGecko does not report a metric — for example, liquidity events on a DEX it does not cover — the UI says **"Not available for this DEX"** rather than inventing a number. That distinction is part of the product.
+Where CoinGecko does not report a metric, for example, liquidity events on a DEX it does not cover - the UI says **"Not available for this DEX"** rather than inventing a number. That distinction is part of the product.
 
 ## How Solana is used
 
-- **Wallet connection** — the portfolio view connects to an injected Solana wallet (Phantom, Solflare, or Backpack) and reads the public key. No private keys, no signing, no transactions.
-- **Onchain balances** — the server reads SPL Token and Token-2022 accounts through a Helius RPC endpoint (`getParsedTokenAccountsByOwner`), so the portfolio is the wallet's real holdings, not a mock list.
-- **Jupiter** — live sell quotes (`/swap/v1/quote`, token → USDC) validate the model at four sizes and provide a second price source for reconciliation. The verdict card also links straight to Jupiter with the token pair filled in.
-- **Pricing** — CoinGecko prices the onchain balances, so a wallet view can rank the same token across many pools.
+- **Wallet connection**: the portfolio view connects to an injected Solana wallet (Phantom, Solflare, or Backpack) and reads the public key. No private keys, no signing, no transactions.
+- **Onchain balances**: the server reads SPL Token and Token-2022 accounts through a Helius RPC endpoint (`getParsedTokenAccountsByOwner`), so the portfolio is the wallet's real holdings, not a mock list.
+- **Jupiter**: live sell quotes (`/swap/v1/quote`, token → USDC) validate the model at four sizes and provide a second price source for reconciliation. The verdict card also links straight to Jupiter with the token pair filled in.
+- **Pricing**: CoinGecko prices the onchain balances, so a wallet view can rank the same token across many pools.
 
 The frozen snapshots require no wallet and no key, so judges can see the full product immediately.
 

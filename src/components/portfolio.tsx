@@ -22,14 +22,16 @@ export function PortfolioView({
   walletAddress,
   onInspect,
   autoDemo = false,
+  initialAddress = null,
 }: {
   walletAddress: string | null;
   onInspect: (mint: string) => void;
   autoDemo?: boolean;
+  initialAddress?: string | null;
 }) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(initialAddress ?? "");
   const [target, setTarget] = useState<{ kind: "address"; value: string } | { kind: "demo" } | null>(
-    null,
+    initialAddress ? { kind: "address", value: initialAddress } : null,
   );
   const [result, setResult] = useState<PortfolioResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -43,6 +45,16 @@ export function PortfolioView({
       setTarget({ kind: "demo" });
     }
   }, [autoDemo]);
+
+  useEffect(() => {
+    if (!initialAddress) return;
+    setInput(initialAddress);
+    setTarget((prev) =>
+      prev?.kind === "address" && prev.value === initialAddress
+        ? prev
+        : { kind: "address", value: initialAddress },
+    );
+  }, [initialAddress]);
 
   useEffect(() => {
     if (walletAddress && walletAddress !== lastWallet.current) {
@@ -90,7 +102,7 @@ export function PortfolioView({
 
   return (
     <div className="space-y-3">
-      <section className="rounded-2xl border border-line bg-panel p-5">
+      <section className="rounded-xl border border-line bg-panel p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
@@ -154,7 +166,7 @@ export function PortfolioView({
       </section>
 
       {loading && !result && (
-        <section className="rounded-2xl border border-line bg-panel p-5">
+        <section className="rounded-xl border border-line bg-panel p-5">
           <div className="flex items-center gap-2 text-[12px] text-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
             Reading balances and pricing every pool…
@@ -169,27 +181,54 @@ export function PortfolioView({
 
       {result && (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <PortfolioStat label="Paper value" value={formatUsd(result.totalPaperUsd)} />
-            <PortfolioStat label="Exit value" value={formatUsd(result.totalExitUsd)} />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
+            <div className="col-span-2 rounded-xl border border-line bg-panel p-4 lg:col-span-1">
+              <span className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted">
+                Value you keep
+              </span>
+              <div
+                className={cn(
+                  "display mt-1.5 text-[42px] leading-none",
+                  result.totalExitUsd / Math.max(1, result.totalPaperUsd) < 0.95
+                    ? "text-caution"
+                    : "text-go",
+                )}
+              >
+                {formatPctPoints(
+                  result.totalPaperUsd > 0
+                    ? (result.totalExitUsd / result.totalPaperUsd) * 100
+                    : 0,
+                  1,
+                )}
+              </div>
+              <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-nogo/30">
+                <div
+                  className="h-full rounded-full bg-go"
+                  style={{
+                    width: `${Math.max(
+                      1,
+                      Math.min(
+                        100,
+                        (result.totalExitUsd / Math.max(1, result.totalPaperUsd)) * 100,
+                      ),
+                    )}%`,
+                  }}
+                />
+              </div>
+              <p className="mt-2 text-[10px] text-muted">
+                {formatUsd(locked)} locked on the way out
+              </p>
+            </div>
+            <PortfolioStat label="Paper value" value={formatUsd(result.totalPaperUsd)} sub="Before exit" />
+            <PortfolioStat label="Exit value" value={formatUsd(result.totalExitUsd)} sub="After depth and fees" />
             <PortfolioStat
-              label="Locked in exit"
-              value={formatUsd(locked)}
-              tone={locked > 0 ? "warn" : "good"}
-            />
-            <PortfolioStat
-              label="Value you keep"
-              value={formatPctPoints(
-                result.totalPaperUsd > 0
-                  ? (result.totalExitUsd / result.totalPaperUsd) * 100
-                  : 0,
-                1,
-              )}
-              tone={result.totalExitUsd / Math.max(1, result.totalPaperUsd) < 0.95 ? "warn" : "good"}
+              label="Positions"
+              value={String(result.positions.length)}
+              sub={`${result.warnings.length} notes`}
             />
           </div>
 
-          <section className="rounded-2xl border border-line bg-panel">
+          <section className="rounded-xl border border-line bg-panel">
             <div className="flex items-center justify-between gap-2 border-b border-line/70 px-5 py-3.5">
               <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
                 Positions · ranked by locked value
@@ -264,7 +303,7 @@ export function PortfolioView({
                                   : "text-white/40",
                             )}
                           >
-                            {positionLocked > 0 ? `−${formatUsd(positionLocked)}` : "—"}
+                            {positionLocked > 0 ? `-${formatUsd(positionLocked)}` : "-"}
                           </td>
                           <td className="tnum py-3 text-right font-mono text-white/60">
                             {formatDuration(position.timeMinutes)}
@@ -309,26 +348,29 @@ export function PortfolioView({
 function PortfolioStat({
   label,
   value,
+  sub,
   tone,
 }: {
   label: string;
   value: string;
+  sub?: string;
   tone?: "good" | "warn";
 }) {
   return (
     <div className="rounded-xl border border-line bg-panel p-4">
-      <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted">
+      <span className="text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted">
         {label}
       </span>
       <div
         className={cn(
-          "tnum mt-2 font-mono text-[22px] leading-none text-white",
+          "tnum mt-2 font-mono text-[20px] leading-none text-white",
           tone === "warn" && "text-caution",
           tone === "good" && "text-go",
         )}
       >
         {value}
       </div>
+      {sub && <div className="mt-1.5 text-[10px] text-muted">{sub}</div>}
     </div>
   );
 }

@@ -4,7 +4,7 @@ export function clamp01(n: number): number {
 }
 
 export function formatUsd(n: number, opts: { compact?: boolean; decimals?: number } = {}): string {
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   if (opts.compact) {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -22,7 +22,7 @@ export function formatUsd(n: number, opts: { compact?: boolean; decimals?: numbe
 }
 
 export function formatPrice(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return "—";
+  if (!Number.isFinite(n) || n <= 0) return "-";
   if (n >= 1) return formatUsd(n, { decimals: 2 });
   const digits = n >= 0.01 ? 4 : n >= 0.0001 ? 6 : 8;
   return new Intl.NumberFormat("en-US", {
@@ -35,13 +35,13 @@ export function formatPrice(n: number): string {
 
 /** Fraction -> percent string. 0.018 -> "1.8%" */
 export function formatPct(fraction: number, digits = 1): string {
-  if (!Number.isFinite(fraction)) return "—";
+  if (!Number.isFinite(fraction)) return "-";
   return `${(fraction * 100).toFixed(digits)}%`;
 }
 
 /** Percent number -> percent string. 32.9547 -> "33.0%" */
 export function formatPctPoints(percent: number, digits = 1): string {
-  if (!Number.isFinite(percent)) return "—";
+  if (!Number.isFinite(percent)) return "-";
   return `${percent.toFixed(digits)}%`;
 }
 
@@ -61,7 +61,7 @@ export function formatDuration(minutes: number): string {
 }
 
 export function formatNumber(n: number, digits = 0): string {
-  if (!Number.isFinite(n)) return "—";
+  if (!Number.isFinite(n)) return "-";
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: digits,
   }).format(n);
@@ -74,7 +74,7 @@ export function shortAddress(address: string, chars = 4): string {
 }
 
 export function formatBps(bps: number | null): string {
-  if (bps == null || !Number.isFinite(bps)) return "—";
+  if (bps == null || !Number.isFinite(bps)) return "-";
   const sign = bps > 0 ? "+" : "";
   return `${sign}${bps.toFixed(0)} bps`;
 }

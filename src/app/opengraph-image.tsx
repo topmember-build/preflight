@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Preflight — know your exit before you enter";
+export const alt = "Preflight: know your exit before you enter";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

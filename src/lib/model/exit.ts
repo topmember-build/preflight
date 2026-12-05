@@ -202,7 +202,7 @@ export function computeStress(
   const scenarios: { label: string; pools: Pool[] }[] = [
     { label: "Current", pools: base },
     {
-      label: "Volume −50%",
+      label: "Volume -50%",
       pools: base.map((p) => ({
         ...p,
         volume1hUsd: p.volume1hUsd * 0.5,
@@ -211,7 +211,7 @@ export function computeStress(
       })),
     },
     {
-      label: "Depth −50%",
+      label: "Depth -50%",
       pools: base.map((p) => ({
         ...p,
         depthUsd: p.depthUsd * 0.5,
@@ -219,7 +219,7 @@ export function computeStress(
       })),
     },
     {
-      label: "Both −50%",
+      label: "Both -50%",
       pools: base.map((p) => ({
         ...p,
         depthUsd: p.depthUsd * 0.5,

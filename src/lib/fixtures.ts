@@ -271,7 +271,7 @@ export function demoPreflight(
     riskFlags,
     confidence,
     warnings: [
-      "Frozen snapshot — this is not live market data.",
+      "Frozen snapshot: this is not live market data.",
       "Exit estimates assume you sell into current DEX liquidity at 5% of hourly volume.",
       "CEX liquidity is not included. Concentrated-liquidity pools can deviate from the constant-product curve.",
       "This is a risk estimate, not investment advice.",

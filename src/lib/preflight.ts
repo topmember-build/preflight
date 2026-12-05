@@ -142,6 +142,10 @@ export async function runPreflight({
 }
 
 const EXIT_MAJORS = new Set([SOL_MINT, USDC_MINT, USDT_MINT]);
+const MAJOR_META: Record<string, { name: string; symbol: string }> = {
+  [USDC_MINT]: { name: "USD Coin", symbol: "USDC" },
+  [USDT_MINT]: { name: "Tether USD", symbol: "USDT" },
+};
 
 /**
  * A cash exit needs the other side of the pool to be a major asset. A
@@ -216,8 +220,8 @@ export async function runPortfolio({
       .filter((t) => t.mint !== SOL_MINT)
       .map((t) => ({
         mint: t.mint,
-        name: t.mint,
-        symbol: "TOKEN",
+        name: MAJOR_META[t.mint]?.name ?? t.mint,
+        symbol: MAJOR_META[t.mint]?.symbol ?? "TOKEN",
         amount: t.amount,
         decimals: t.decimals,
         priceUsd: prices[t.mint] ?? 0,

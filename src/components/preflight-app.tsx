@@ -43,6 +43,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
   const [autoDemoWallet, setAutoDemoWallet] = useState(false);
+  const [portfolioAddress, setPortfolioAddress] = useState<string | null>(null);
 
   const [query, setQuery] = useState(
     live ? `${DEMO_TOKENS.deep.symbol} · ${shortAddress(DEMO_TOKENS.deep.mint, 5)}` : "",
@@ -63,6 +64,12 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
     if (tabParam === "portfolio") {
       setTab("portfolio");
       if (params.get("demo")) setAutoDemoWallet(true);
+    }
+
+    const addressParam = params.get("address");
+    if (addressParam && MINT_RE.test(addressParam)) {
+      setPortfolioAddress(addressParam);
+      setTab("portfolio");
     }
 
     const sizeParam = Number(params.get("size"));
@@ -94,10 +101,11 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
     if (tab === "portfolio") params.set("tab", "portfolio");
     if (target.kind === "demo") params.set("demo", target.value);
     else params.set("mint", target.value);
+    if (tab === "portfolio" && portfolioAddress) params.set("address", portfolioAddress);
     params.set("size", String(size));
     if (participation !== 0.05) params.set("participation", String(participation));
     window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
-  }, [target, size, tab, participation]);
+  }, [target, size, tab, participation, portfolioAddress]);
 
   /* preflight fetch, debounced on target / size / participation */
   useEffect(() => {
@@ -220,20 +228,26 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-line/80 bg-ink/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-[1180px] items-center gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-[1220px] items-center gap-4 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setTab("preflight")}
+            className="flex shrink-0 items-center gap-2.5"
+            aria-label="Preflight home"
+          >
             <Logo />
-            <span className="text-[12.5px] font-semibold tracking-[0.22em] text-white">
+            <span className="text-[13px] font-semibold tracking-[0.24em] text-white">
               PREFLIGHT
             </span>
-          </div>
-          <span className="ml-1 hidden text-[10px] uppercase tracking-[0.16em] text-muted lg:block">
-            exit risk · Solana
+          </button>
+          <span className="hidden h-4 w-px bg-line sm:block" />
+          <span className="hidden text-[10px] uppercase tracking-[0.18em] text-muted sm:block">
+            Solana exit risk
           </span>
 
-          <div className="ml-auto flex items-center gap-2">
-            <nav className="flex items-center gap-0.5 rounded-lg border border-line bg-black/20 p-0.5">
+          <div className="ml-auto flex items-center gap-3">
+            <nav className="flex items-center gap-4">
               {(
                 [
                   ["preflight", "Preflight"],
@@ -245,48 +259,79 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                   type="button"
                   onClick={() => setTab(key)}
                   className={cn(
-                    "h-7 rounded-md px-2.5 text-[11px] transition-colors",
-                    tab === key
-                      ? "bg-white/[0.09] text-white"
-                      : "text-muted hover:text-white/80",
+                    "relative h-16 text-[11.5px] tracking-wide transition-colors",
+                    tab === key ? "text-white" : "text-muted hover:text-white/80",
                   )}
                 >
                   {text}
+                  <span
+                    className={cn(
+                      "absolute inset-x-0 bottom-0 h-px transition-colors",
+                      tab === key ? "bg-lime" : "bg-transparent",
+                    )}
+                  />
                 </button>
               ))}
             </nav>
+            <span className="hidden h-4 w-px bg-line sm:block" />
             <WalletButton wallet={wallet} />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-16 pt-7 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <main className="mx-auto w-full max-w-[1220px] flex-1 px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+        <div className="mb-7 flex flex-col gap-5 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-[25px] font-medium leading-tight tracking-[-0.03em] text-white sm:text-[31px]">
-              {tab === "preflight"
-                ? "Know your exit before you enter."
-                : "What your wallet is really worth."}
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
+              <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                {tab === "preflight" ? "Exit clearance" : "Wallet clearance"}
+              </span>
+              <span className="h-px w-10 bg-line" />
+            </div>
+            <h1 className="display text-[40px] leading-[0.94] text-white sm:text-[58px]">
+              {tab === "preflight" ? (
+                <>
+                  Know your exit
+                  <br />
+                  <span className="text-white/40">before you enter.</span>
+                </>
+              ) : (
+                <>
+                  What your wallet
+                  <br />
+                  <span className="text-white/40">is really worth.</span>
+                </>
+              )}
             </h1>
-            <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-muted">
+            <p className="mt-4 max-w-xl text-[12.5px] leading-relaxed text-muted sm:text-[13px]">
               {tab === "preflight"
                 ? "Paste a Solana mint and a position size. Preflight prices the sell against live pool depth, then returns one verdict and the largest position you can actually get out of."
                 : "Read every token in a wallet, price each one against its own sell-side depth, and rank the positions by how much value is locked on the way out."}
             </p>
           </div>
-          <div className="hidden items-center gap-3 text-[9.5px] uppercase tracking-[0.16em] text-muted/80 md:flex">
-            <span>CoinGecko depth</span>
-            <span className="h-3 w-px bg-line" />
-            <span>Jupiter quotes</span>
-            <span className="h-3 w-px bg-line" />
-            <span>Helius balances</span>
+          <div className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-[9.5px] uppercase tracking-[0.14em] text-muted">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-go opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-go" />
+            </span>
+            {live ? "Live market data" : "Frozen snapshots"}
           </div>
         </div>
 
         {tab === "preflight" ? (
           <>
-            <section className="rounded-2xl border border-line bg-panel p-3.5">
-              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_168px_auto]">
+            <section className="overflow-hidden rounded-xl border border-line bg-panel">
+              <div className="flex items-center justify-between border-b border-line/60 px-4 py-2.5">
+                <span className="text-[9.5px] font-medium uppercase tracking-[0.18em] text-muted">
+                  01 / Target and size
+                </span>
+                <span className="hidden text-[10px] text-muted/80 sm:block">
+                  Prices refresh on change
+                </span>
+              </div>
+              <div className="p-3.5 sm:p-4">
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_176px_auto]">
                 <div ref={searchRef} className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
@@ -306,7 +351,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                     placeholder="Search a token, or paste a mint address"
                     spellCheck={false}
                     autoComplete="off"
-                    className="h-11 w-full rounded-lg border border-line bg-black/25 pl-9 pr-9 text-[13px] text-white outline-none transition-colors placeholder:text-muted/70 focus:border-lime/40"
+                    className="h-12 w-full rounded-lg border border-line bg-ink/70 pl-10 pr-9 text-[13px] text-white outline-none transition-colors placeholder:text-muted/70 focus:border-lime/40"
                   />
                   {searching && (
                     <Loader2 className="absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-muted" />
@@ -355,7 +400,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                     onBlur={() => setSizeText(String(sizeValid ? size : 10_000))}
                     inputMode="decimal"
                     aria-label="Position size in USD"
-                    className="tnum h-11 w-full rounded-lg border border-line bg-black/25 pl-7 pr-3 font-mono text-[13px] text-white outline-none transition-colors focus:border-lime/40"
+                    className="tnum h-12 w-full rounded-lg border border-line bg-ink/70 pl-7 pr-3 font-mono text-[13px] text-white outline-none transition-colors focus:border-lime/40"
                   />
                 </div>
 
@@ -363,7 +408,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                   type="button"
                   onClick={submitSearch}
                   disabled={status === "loading"}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-lime/50 bg-lime px-4 text-[13px] font-medium text-ink transition-colors hover:bg-lime/90 disabled:opacity-60"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-lime/50 bg-lime px-5 text-[12.5px] font-semibold tracking-wide text-ink transition-colors hover:bg-lime/90 disabled:opacity-60"
                 >
                   {status === "loading" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -374,7 +419,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                 </button>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/60 pt-3">
                 <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted/80">
                   Snapshots
                 </span>
@@ -392,12 +437,29 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                 />
 
                 <div className="ml-auto flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1 rounded-lg border border-line bg-ink/50 p-0.5">
+                    {QUICK_SIZES.map((quick) => (
+                      <button
+                        key={quick}
+                        type="button"
+                        onClick={() => setSizeText(String(quick))}
+                        className={cn(
+                          "h-6 rounded-md px-2 font-mono text-[10px] transition-colors",
+                          size === quick
+                            ? "bg-lime/12 text-lime"
+                            : "text-muted hover:text-white/80",
+                        )}
+                      >
+                        {formatUsd(quick, { compact: true })}
+                      </button>
+                    ))}
+                  </div>
                   <label className="flex items-center gap-1.5 text-[10px] text-muted">
                     Sell at
                     <select
                       value={participation}
                       onChange={(event) => setParticipation(Number(event.target.value))}
-                      className="h-7 rounded-md border border-line bg-black/25 px-1.5 font-mono text-[10px] text-white/80 outline-none focus:border-lime/40"
+                      className="h-7 rounded-md border border-line bg-ink/50 px-1.5 font-mono text-[10px] text-white/80 outline-none focus:border-lime/40"
                     >
                       {PARTICIPATION.map((p) => (
                         <option key={p} value={p}>
@@ -407,23 +469,8 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                     </select>
                     of volume
                   </label>
-                  <span className="hidden h-3 w-px bg-line sm:block" />
-                  {QUICK_SIZES.map((quick) => (
-                    <button
-                      key={quick}
-                      type="button"
-                      onClick={() => setSizeText(String(quick))}
-                      className={cn(
-                        "h-7 rounded-md border px-2 font-mono text-[10px] transition-colors",
-                        size === quick
-                          ? "border-lime/30 bg-lime/10 text-lime"
-                          : "border-line bg-white/[0.02] text-muted hover:text-white/80",
-                      )}
-                    >
-                      {formatUsd(quick, { compact: true })}
-                    </button>
-                  ))}
                 </div>
+              </div>
               </div>
             </section>
 
@@ -451,12 +498,13 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
             walletAddress={wallet.address}
             onInspect={inspect}
             autoDemo={autoDemoWallet}
+            initialAddress={portfolioAddress}
           />
         )}
       </main>
 
       <footer className="border-t border-line/70">
-        <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-2 px-4 py-5 text-[10.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1220px] flex-col gap-2 px-4 py-6 text-[10.5px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>
               Market data by{" "}
@@ -506,15 +554,15 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
 function Logo() {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
-      <path d="M3 19V6.5L6.5 3H19" stroke="#c9f45a" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M3 19V6.5L6.5 3H19" stroke="#d7fa6b" strokeWidth="1.6" strokeLinejoin="round" />
       <path
         d="M8 19v-7.5L11.5 8H19"
-        stroke="#c9f45a"
+        stroke="#d7fa6b"
         strokeOpacity="0.45"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <circle cx="15.4" cy="15.4" r="2.4" stroke="#c9f45a" strokeWidth="1.6" />
+      <circle cx="15.4" cy="15.4" r="2.4" stroke="#d7fa6b" strokeWidth="1.6" />
     </svg>
   );
 }
@@ -611,7 +659,7 @@ function WalletButton({ wallet }: { wallet: ReturnType<typeof useSolanaWallet> }
 function ErrorPanel({ message, onDemo }: { message: string; onDemo: () => void }) {
   const missingKey = message.includes("COINGECKO_API_KEY");
   return (
-    <section className="mt-3 rounded-2xl border border-nogo/25 bg-nogo/[0.06] p-4">
+    <section className="mt-3 rounded-xl border border-nogo/25 bg-nogo/[0.06] p-4">
       <div className="flex items-start gap-2.5">
         <span className="mt-1 flex h-4 w-4 items-center justify-center rounded-full border border-nogo/40 font-mono text-[9px] text-nogo">
           !
@@ -641,7 +689,7 @@ function ErrorPanel({ message, onDemo }: { message: string; onDemo: () => void }
 function TokenStrip({ result, updating }: { result: PreflightResult; updating: boolean }) {
   const { token } = result;
   return (
-    <section className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-panel px-4 py-2.5">
+    <section className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-panel px-4 py-2.5">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-black/30 font-mono text-[9px] text-white/60">
           {token.symbol.slice(0, 2)}
@@ -708,7 +756,7 @@ function LoadingSkeleton() {
   return (
     <div className="mt-3 space-y-3" aria-hidden>
       <div className="grid gap-3 lg:grid-cols-[1.18fr_1fr]">
-        <div className="h-[360px] animate-pulse rounded-2xl border border-line bg-panel" />
+        <div className="h-[360px] animate-pulse rounded-xl border border-line bg-panel" />
         <div className="grid grid-cols-2 gap-3">
           {[0, 1, 2, 3].map((i) => (
             <div
@@ -718,7 +766,7 @@ function LoadingSkeleton() {
           ))}
         </div>
       </div>
-      <div className="h-[300px] animate-pulse rounded-2xl border border-line bg-panel" />
+      <div className="h-[300px] animate-pulse rounded-xl border border-line bg-panel" />
     </div>
   );
 }

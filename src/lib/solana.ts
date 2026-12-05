@@ -60,7 +60,12 @@ export async function getWalletTokens(owner: string): Promise<{
 
   const byMint = new Map<string, WalletToken>();
 
-  for (const account of [...tokenAccounts.value, ...token2022Accounts.value]) {
+  const accounts = [
+    ...tokenAccounts.value.map((account) => ({ account, token2022: false })),
+    ...token2022Accounts.value.map((account) => ({ account, token2022: true })),
+  ];
+
+  for (const { account, token2022 } of accounts) {
     const parsed = account.account.data.parsed?.info as
       | {
           mint?: string;
@@ -74,6 +79,10 @@ export async function getWalletTokens(owner: string): Promise<{
 
     const amount = Number(tokenAmount.uiAmountString ?? tokenAmount.uiAmount ?? 0);
     if (!Number.isFinite(amount) || amount <= 0) continue;
+
+    // Token-2022 is full of one-off NFTs. They cannot be sold into a pool and
+    // would otherwise flood the price lookups and hide the real positions.
+    if (token2022 && Number(tokenAmount.decimals ?? 0) === 0 && amount <= 1) continue;
 
     const existing = byMint.get(mint);
     if (existing) {

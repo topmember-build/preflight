@@ -121,7 +121,7 @@ describe("computeStress", () => {
   it("shows worse cost when depth is halved", () => {
     const stress = computeStress([pool()], 20_000);
     const current = stress.find((s) => s.label === "Current");
-    const depth = stress.find((s) => s.label === "Depth −50%");
+    const depth = stress.find((s) => s.label === "Depth -50%");
     expect(current).toBeDefined();
     expect(depth).toBeDefined();
     expect(depth!.cost).toBeGreaterThan(current!.cost);
