@@ -495,7 +495,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
           </>
         ) : (
           <PortfolioView
-            walletAddress={wallet.address}
+            wallet={wallet}
             onInspect={inspect}
             autoDemo={autoDemoWallet}
             initialAddress={portfolioAddress}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Loader2, Wallet } from "lucide-react";
 import type { PortfolioResult } from "@/lib/types";
+import type { WalletState } from "./use-wallet";
 import { formatDuration, formatPct, formatPctPoints, formatUsd, shortAddress } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -19,16 +20,17 @@ const VERDICT_LABEL = {
 } as const;
 
 export function PortfolioView({
-  walletAddress,
+  wallet,
   onInspect,
   autoDemo = false,
   initialAddress = null,
 }: {
-  walletAddress: string | null;
+  wallet: WalletState;
   onInspect: (mint: string) => void;
   autoDemo?: boolean;
   initialAddress?: string | null;
 }) {
+  const walletAddress = wallet.address;
   const [input, setInput] = useState(initialAddress ?? "");
   const [target, setTarget] = useState<{ kind: "address"; value: string } | { kind: "demo" } | null>(
     initialAddress ? { kind: "address", value: initialAddress } : null,
@@ -134,7 +136,7 @@ export function PortfolioView({
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Wallet address, or connect a wallet"
+              placeholder="Paste a Solana wallet address"
               spellCheck={false}
               className="h-11 w-full rounded-lg border border-line bg-black/25 pl-9 pr-3 font-mono text-[12px] text-white placeholder:font-sans placeholder:text-muted/70 outline-none transition-colors focus:border-lime/40"
             />
@@ -152,11 +154,46 @@ export function PortfolioView({
               setInput("");
               setTarget({ kind: "demo" });
             }}
+            title="Load a sample wallet with demo data"
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-line bg-white/[0.03] px-4 text-sm text-white/80 transition-colors hover:bg-white/[0.07]"
           >
             Sample wallet
           </button>
         </form>
+
+        {!walletAddress && !target && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10.5px] text-muted">
+            {wallet.available ? (
+              <button
+                type="button"
+                onClick={() => void wallet.connect()}
+                disabled={wallet.connecting}
+                className="inline-flex items-center gap-1.5 text-lime/90 transition-colors hover:text-lime disabled:opacity-60"
+              >
+                {wallet.connecting ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Wallet className="h-3 w-3" />
+                )}
+                Connect a wallet
+              </button>
+            ) : (
+              <span>
+                No wallet extension detected. Paste any address above, or{" "}
+                <a
+                  href="https://phantom.app/download"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-lime/80 underline decoration-lime/30 underline-offset-2 transition-colors hover:text-lime"
+                >
+                  install Phantom
+                </a>
+                .
+              </span>
+            )}
+            <span className="text-muted/60">Read-only. No signature, no transaction.</span>
+          </div>
+        )}
 
         {error && (
           <p className="mt-3 rounded-lg border border-nogo/25 bg-nogo/[0.07] px-3 py-2 text-[11.5px] text-nogo">
