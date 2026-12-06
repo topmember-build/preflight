@@ -44,8 +44,7 @@ Add the variables first with `npx vercel env add`, or through the dashboard.
 
 ## 4. After the first deploy
 
-- Copy the stable production URL into `README.md` where it says
-  `Live app: TODO: Vercel URL`.
+- Copy the stable production URL into the `Live app:` line in `README.md`.
 - Add `NEXT_PUBLIC_APP_URL` with that URL and redeploy so share images use the
   production host.
 - Smoke test:

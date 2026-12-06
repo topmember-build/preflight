@@ -115,3 +115,5 @@ ffmpeg -i preflight-demo-remux.mp4 -an -r 30 -c:v libx264 -preset slow -crf 19 -
 2. Upload `demo/out/preflight-demo-final-loud.mp4` to YouTube as Unlisted.
 3. Add `demo/preflight-demo.srt` as English subtitles.
 4. Put the link in the README line `Demo video:` and in the Superteam submission.
+
+Uploaded: <https://youtu.be/ghGVFZxYT0E> (Unlisted).

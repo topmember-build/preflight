@@ -13,7 +13,7 @@ Mapped to the CoinGecko **Long Tail: Trading & Financial Markets** listing on Su
 | --- | --- | --- |
 | Live app | Done | <https://try-preflight.vercel.app> |
 | Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
-| 2.5-minute demo video | Finished and verified locally; YouTube upload and link pending | `demo/out/preflight-demo-final-loud.mp4` (local, not committed) |
+| 2.5-minute demo video | Done | <https://youtu.be/ghGVFZxYT0E> |
 | README with setup | Done | `README.md` → *Run locally* |
 | `.env.example` | Done | `.env.example` |
 | "How CoinGecko API is used" | Done | `README.md` → *How the CoinGecko API is used* |

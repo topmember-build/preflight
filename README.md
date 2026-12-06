@@ -32,7 +32,7 @@
 
 Paste a Solana mint, enter the size you want to trade, and Preflight returns one verdict, `CLEARED`, `CAUTION`, or `NO-GO`, along with the exit cost, time to exit, worst-window cost, and the largest position you can get out of without paying more than 2% and without waiting more than a day.
 
-> **Live app:** <https://try-preflight.vercel.app> &nbsp;&middot;&nbsp; **Source:** <https://github.com/topmember-build/preflight><br>**Demo video:** `TODO: 2:27 walkthrough`<br>**Built for:** CoinGecko Long Tail: Trading & Financial Markets on Superteam Earn
+> **Live app:** <https://try-preflight.vercel.app> &nbsp;&middot;&nbsp; **Source:** <https://github.com/topmember-build/preflight><br>**Demo video:** <https://youtu.be/ghGVFZxYT0E><br>**Built for:** CoinGecko Long Tail: Trading & Financial Markets on Superteam Earn
 
 ---
 
