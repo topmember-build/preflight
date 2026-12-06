@@ -25,7 +25,7 @@ It is not.
 6
 00:00:22,400 --> 00:00:27,200
 The exit costs 9.8 percent.
-The worst window, 17.7.
+The worst window, 17.7 percent.
 
 7
 00:00:27,200 --> 00:00:29,800

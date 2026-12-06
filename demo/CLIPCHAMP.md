@@ -30,22 +30,22 @@ If Clipchamp's recorder fights you, record with Windows **Voice Recorder** or yo
 
 ### Timing checkpoints
 
-| Picture | Your line should be finishing |
+| Scene starts | Your line should be finishing |
 | --- | --- |
-| 00:05 title | "Almost nobody prices the way out." |
-| 00:12 2:14 AM | "You hit sell." |
-| 00:30 the exit | "Two days to sell. No-go." |
-| 00:40 the limit | "Past 5% or 7 days, no-go." |
-| 00:44 transition | "A token with real depth." |
-| 01:00 the check | "Your size sits inside it." |
-| 01:15 the proof | "Your 20 thousand sits left of it." |
-| 01:29 the route | "$31.6K an hour." |
-| 01:39 the audit | "Reconciliation: eight basis points." |
+| 00:00 title | "Almost nobody prices the way out." |
+| 00:05 2:14 AM | "You hit sell." |
+| 00:12 the exit | "Two days to sell. No-go." |
+| 00:30 the limit | "Past 5% or 7 days, no-go." |
+| 00:40 transition | "A token with real depth." |
+| 00:44 the check | "Your size sits inside it." |
+| 01:00 the proof | "Your 20 thousand sits left of it." |
+| 01:15 the route | "$31.6K an hour." |
+| 01:29 the audit | "Reconciliation: eight basis points." |
 | 01:39 validation | "A model is not a promise." |
-| 02:03 the wallet | "One dead token is $5,000 of it." |
-| 02:13 the stack | "No API key in the browser." |
-| 02:19 tagline | "Know your exit before you enter." |
-| 02:27 end | "Know your exit." |
+| 01:44 the wallet | "One dead token is $5,000 of it." |
+| 02:03 the stack | "No API key in the browser." |
+| 02:13 tagline | "Know your exit before you enter." |
+| 02:19 close | "Know your exit." |
 
 ## 3. Add music
 

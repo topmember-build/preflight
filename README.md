@@ -79,7 +79,7 @@ The portfolio view reads public balances through Helius. Connect a wallet to rea
   <sub>The same verdict and exit curve on a phone, where most long-tail trading actually happens.</sub>
 </p>
 
-The 2:27 demo is rendered from the live product; the scene timeline, the exact numbers on screen, and the voiceover script are in [`docs/DEMO.md`](docs/DEMO.md) and [`demo/VOICEOVER.md`](demo/VOICEOVER.md).
+The 2:27 demo is built from screenshots of the running product; the scene timeline, the exact numbers on screen, and the voiceover script are in [`docs/DEMO.md`](docs/DEMO.md) and [`demo/VOICEOVER.md`](demo/VOICEOVER.md).
 
 ## How the model works
 
