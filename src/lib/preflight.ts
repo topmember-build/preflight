@@ -15,7 +15,7 @@ import {
 } from "./coingecko";
 import { computeExit, computeMaxSafeSize, computeStress } from "./model/exit";
 import { computeVerdict } from "./model/verdict";
-import { buildRiskFlags, confidenceFor } from "./risk";
+import { buildRiskFlags, confidenceFor, validationAdjustedConfidence } from "./risk";
 import { validateModelAgainstJupiter, reconcilePrice } from "./jupiter";
 import { getWalletTokens, hasHeliusRpc, SOL_MINT, USDC_MINT, USDT_MINT } from "./solana";
 import { demoPortfolio, demoPreflight } from "./fixtures";
@@ -69,13 +69,9 @@ export async function runPreflight({
     topPool ? getLiquidityEvents(topPool.address) : Promise.resolve([]),
   ]);
 
-  const riskFlags = buildRiskFlags({ token, pools, liquidityEvents, volumeTrend });
-  const confidence = confidenceFor(token, pools);
-
   const exit = computeExit(pools, sizeUsd, participation);
   const maxSafeSizeUsd = computeMaxSafeSize(pools, { participation });
   const stress = computeStress(pools, sizeUsd, participation);
-  const verdict = computeVerdict({ exit, maxSafeSizeUsd, riskFlags, confidence });
 
   const validationBase = maxSafeSizeUsd > 0 ? maxSafeSizeUsd : Math.max(100, sizeUsd);
   const validationSizes = [0.05, 0.1, 0.25, 0.5].map((f) =>
@@ -96,6 +92,16 @@ export async function runPreflight({
       ? reconcilePrice({ mint, priceUsd: token.priceUsd, decimals: token.decimals })
       : Promise.resolve(null),
   ]);
+
+  const riskFlags = buildRiskFlags({
+    token,
+    pools,
+    liquidityEvents,
+    volumeTrend,
+    validation,
+  });
+  const confidence = validationAdjustedConfidence(confidenceFor(token, pools), validation);
+  const verdict = computeVerdict({ exit, maxSafeSizeUsd, riskFlags, confidence });
 
   const warnings = [
     "Exit estimates assume you sell into current DEX liquidity at 5% of hourly volume.",
@@ -118,6 +124,10 @@ export async function runPreflight({
   }
   if (!validation) {
     warnings.push("Live Jupiter validation was unavailable; the model is the only estimate.");
+  } else if (validation.sampleSize >= 2 && validation.medianErrorPp > 5) {
+    warnings.push(
+      `Model check: Jupiter routes differ by a median of ${validation.medianErrorPp.toFixed(1)} percentage points. Treat the exit cost as directional.`,
+    );
   }
 
   return {
@@ -233,6 +243,7 @@ export async function runPortfolio({
 
   raw.sort((a, b) => b.amount * b.priceUsd - a.amount * a.priceUsd);
   const top = raw.slice(0, 8);
+  const notPriced = Math.max(0, raw.length - top.length);
 
   const positions = await Promise.all(
     top.map(async (item): Promise<PortfolioPosition> => {
@@ -328,6 +339,11 @@ export async function runPortfolio({
     "Exit values use current DEX liquidity and a 5% participation rate.",
     "CEX liquidity is not included.",
   ];
+  if (notPriced > 0) {
+    warnings.push(
+      `${notPriced} smaller position${notPriced === 1 ? "" : "s"} not priced. Totals cover the top 8 by value.`,
+    );
+  }
   if (skipped > 0) {
     warnings.push(`${skipped} token${skipped === 1 ? "" : "s"} had no price and were skipped.`);
   }

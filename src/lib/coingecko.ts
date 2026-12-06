@@ -523,6 +523,29 @@ export async function getLiquidityEvents(poolAddress: string): Promise<
   }
 }
 
+type RankedSearchResult = {
+  result: SearchResult;
+  exact: boolean;
+  /** Best 24h volume across the token's matching pools. */
+  volumeScore: number;
+};
+
+/**
+ * Search ranking. An exact symbol match wins first, then the token with real
+ * trading volume, then the deepest pool. This keeps a high-reserve impersonator
+ * with no trading below the canonical token when both share a symbol.
+ */
+export function rankSearchResults(entries: RankedSearchResult[]): SearchResult[] {
+  return [...entries]
+    .sort((a, b) => {
+      if (a.exact !== b.exact) return a.exact ? -1 : 1;
+      if (b.volumeScore !== a.volumeScore) return b.volumeScore - a.volumeScore;
+      return b.result.reserveUsd - a.result.reserveUsd;
+    })
+    .slice(0, 8)
+    .map((entry) => entry.result);
+}
+
 export async function searchTokens(query: string): Promise<SearchResult[]> {
   const q = query.trim();
   if (!q) return [];
@@ -535,7 +558,7 @@ export async function searchTokens(query: string): Promise<SearchResult[]> {
 
   const { tokens, dexes } = buildIncludedMaps(response.included);
   const lower = q.toLowerCase();
-  const results = new Map<string, SearchResult>();
+  const results = new Map<string, RankedSearchResult>();
 
   for (const pool of response.data ?? []) {
     const baseId = pool.relationships?.base_token?.data?.id ?? "";
@@ -560,6 +583,7 @@ export async function searchTokens(query: string): Promise<SearchResult[]> {
       const attrs = token.attributes;
       if (!attrs?.address) continue;
       const key = attrs.address;
+      const poolVolume = num(pool.attributes.volume_usd?.h24);
       const candidate: SearchResult = {
         address: key,
         name: attrs.name ?? "Unknown",
@@ -570,19 +594,23 @@ export async function searchTokens(query: string): Promise<SearchResult[]> {
             ? num(pool.attributes.base_token_price_usd)
             : num(pool.attributes.quote_token_price_usd),
         reserveUsd: num(pool.attributes.reserve_in_usd),
-        volume24hUsd: num(pool.attributes.volume_usd?.h24),
+        volume24hUsd: poolVolume,
         dex: dex?.attributes?.name ?? "DEX",
         poolAddress: pool.attributes.address ?? "",
       };
 
       const existing = results.get(key);
-      if (!existing || candidate.reserveUsd > existing.reserveUsd) {
-        results.set(key, candidate);
+      const exact = attrs.symbol?.toLowerCase() === lower;
+      if (existing) {
+        existing.volumeScore = Math.max(existing.volumeScore, poolVolume);
+        if (candidate.reserveUsd > existing.result.reserveUsd) {
+          existing.result = candidate;
+        }
+      } else {
+        results.set(key, { result: candidate, exact, volumeScore: poolVolume });
       }
     }
   }
 
-  return [...results.values()]
-    .sort((a, b) => b.reserveUsd - a.reserveUsd)
-    .slice(0, 8);
+  return rankSearchResults([...results.values()]);
 }

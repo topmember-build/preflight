@@ -111,8 +111,8 @@ export function PortfolioView({
               Portfolio exit view
             </span>
             <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted">
-              Read every SPL and Token-2022 balance, then price what each position would actually
-              return if you sold it today. Ranked by value locked on exit.
+              Read every SPL and Token-2022 balance, then price the largest 8 positions against
+              their own sell-side depth. Ranked by value locked on exit.
             </p>
           </div>
           <div className="text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -261,7 +261,7 @@ export function PortfolioView({
             <PortfolioStat
               label="Positions"
               value={String(result.positions.length)}
-              sub={`${result.warnings.length} warning${result.warnings.length === 1 ? "" : "s"}`}
+              sub={`priced · ${result.warnings.length} warning${result.warnings.length === 1 ? "" : "s"}`}
             />
           </div>
 

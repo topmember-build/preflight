@@ -307,7 +307,7 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
             <p className="mt-4 max-w-xl text-[12.5px] leading-relaxed text-muted sm:text-[13px]">
               {tab === "preflight"
                 ? "Paste a Solana mint and a position size. Preflight prices the sell against live pool depth, then returns one verdict and the largest position you can actually get out of."
-                : "Read every token in a wallet, price each one against its own sell-side depth, and rank the positions by how much value is locked on the way out."}
+                : "Read every token in a wallet, price the largest 8 against their own sell-side depth, and rank the positions by how much value is locked on the way out."}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-[9.5px] uppercase tracking-[0.14em] text-muted">

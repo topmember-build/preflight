@@ -1,5 +1,7 @@
 # 2:27 demo video
 
+> The demo project is kept locally and is not part of this repository. This document describes the finished film and the local finishing workflow. All paths under `demo/` refer to that local folder.
+
 The finished master is `demo/out/preflight-demo.mp4`: 1920x1080, 30 fps, H.264, 2:27, silent. Voice and music are added in Clipchamp using `demo/VOICEOVER.md` and `demo/CLIPCHAMP.md`.
 
 ## The story
@@ -91,7 +93,7 @@ The WAV files are generated artifacts and are gitignored. The script and cue she
 
 Only needed if the UI or the numbers change. The 2x page captures behind the film are local working files and are not committed, so a re-render needs a fresh capture pass first.
 
-1. Serve the repo over HTTP and open `demo/film.html`.
+1. Serve the local project over HTTP and open `demo/film.html`.
 2. Add `?t=50` to freeze a timestamp.
 3. Add `#record` to render all 4410 frames through WebCodecs and download a clean 30 fps MP4. This is an offline frame-by-frame encode, not a screen recording, so the duration and frame rate are exact. A short test run is `?duration=12#record`.
 4. Check duration, resolution and frame rate with `ffprobe` before uploading. The master should report 147.0 seconds and 4410 frames.

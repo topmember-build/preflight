@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CgPoolsResponse, CgTokenData, CgTokenInfo } from "./coingecko";
-import { normalizePools, normalizeToken, volumeTrendFromOhlcv } from "./coingecko";
+import { normalizePools, normalizeToken, rankSearchResults, volumeTrendFromOhlcv } from "./coingecko";
+import type { SearchResult } from "./types";
 
 const MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const SOL = "So11111111111111111111111111111111111111112";
@@ -163,5 +164,60 @@ describe("normalizePools", () => {
 
     const pools = normalizePools(withoutSide, null);
     expect(pools[0].depthUsd).toBe(400_000);
+  });
+});
+
+function searchResult(
+  symbol: string,
+  address: string,
+  reserveUsd: number,
+  volume24hUsd: number,
+): SearchResult {
+  return {
+    address,
+    name: symbol,
+    symbol,
+    imageUrl: null,
+    priceUsd: 1,
+    reserveUsd,
+    volume24hUsd,
+    dex: "Raydium",
+    poolAddress: `pool-${address}`,
+  };
+}
+
+describe("rankSearchResults", () => {
+  it("puts an exact symbol match ahead of a partial name match", () => {
+    const ranked = rankSearchResults([
+      {
+        result: searchResult("BONKAI", "partial", 2_000_000, 500_000),
+        exact: false,
+        volumeScore: 500_000,
+      },
+      {
+        result: searchResult("BONK", "exact", 100_000, 10_000),
+        exact: true,
+        volumeScore: 10_000,
+      },
+    ]);
+
+    expect(ranked.map((result) => result.symbol)).toEqual(["BONK", "BONKAI"]);
+  });
+
+  it("ranks a traded token above a high-reserve impersonator with no volume", () => {
+    const ranked = rankSearchResults([
+      {
+        result: searchResult("Bonk", "impersonator", 1_740_643, 0.63),
+        exact: true,
+        volumeScore: 0.63,
+      },
+      {
+        result: searchResult("Bonk", "canonical", 176_632, 276_752),
+        exact: true,
+        volumeScore: 276_752,
+      },
+    ]);
+
+    expect(ranked[0].address).toBe("canonical");
   });
 });

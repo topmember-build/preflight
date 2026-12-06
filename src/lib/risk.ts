@@ -1,4 +1,4 @@
-import type { Confidence, Pool, RiskFlag, TokenMeta } from "./types";
+import type { Confidence, Pool, RiskFlag, TokenMeta, ValidationResult } from "./types";
 
 type LiquidityEvent = { kind: "add" | "remove"; volumeUsd: number; timestamp: string };
 type VolumeTrend = { last24hUsd: number; prior6dAvgUsd: number; changePct: number };
@@ -12,11 +12,13 @@ export function buildRiskFlags({
   pools,
   liquidityEvents,
   volumeTrend,
+  validation,
 }: {
   token: TokenMeta;
   pools: Pool[];
   liquidityEvents: LiquidityEvent[];
   volumeTrend: VolumeTrend | null;
+  validation?: ValidationResult | null;
 }): RiskFlag[] {
   const flags: RiskFlag[] = [];
   const totalReserve = sum(pools.map((p) => p.reserveUsd));
@@ -185,6 +187,17 @@ export function buildRiskFlags({
     }
   }
 
+  if (validation && validation.sampleSize >= 2 && validation.medianErrorPp > 5) {
+    flags.push({
+      key: "model-fit",
+      label: "Model fit",
+      value: `${validation.medianErrorPp.toFixed(1)} pp from Jupiter`,
+      severity: "warn",
+      detail:
+        "The constant-product estimate is far from executable routes. Treat the exit cost as directional, not precise.",
+    });
+  }
+
   const order = { bad: 0, warn: 1, unknown: 2, good: 3 };
   return flags.sort((a, b) => order[a.severity] - order[b.severity]);
 }
@@ -200,4 +213,18 @@ export function confidenceFor(token: TokenMeta, pools: Pool[]): Confidence {
   if (poolCount >= 2 && totalReserve >= 250_000 && hourlyVolume >= 5_000) return "high";
   if (totalReserve >= 50_000 && hourlyVolume >= 500) return "medium";
   return "low";
+}
+
+/**
+ * A clean pool set is not enough if the model disagrees with executable routes.
+ * Cap confidence when the Jupiter check shows a wide gap.
+ */
+export function validationAdjustedConfidence(
+  base: Confidence,
+  validation: ValidationResult | null,
+): Confidence {
+  if (!validation || validation.sampleSize < 2) return base;
+  if (validation.medianErrorPp > 10) return "low";
+  if (validation.medianErrorPp > 5 && base === "high") return "medium";
+  return base;
 }
