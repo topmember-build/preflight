@@ -2,7 +2,9 @@
 
 > The demo project is kept locally and is not part of this repository. This document describes the finished film and the local finishing workflow. All paths under `demo/` refer to that local folder.
 
-The finished master is `demo/out/preflight-demo.mp4`: 1920x1080, 30 fps, H.264, 2:27, silent. Voice and music are added in Clipchamp using `demo/VOICEOVER.md` and `demo/CLIPCHAMP.md`.
+The finished master is `demo/out/preflight-demo-final-loud.mp4`: 1920x1080, 30 fps, H.264 Main, 147.0 seconds, AAC 256 kbps stereo. It carries the human voiceover, the original music bed and the sound design. Integrated loudness is -14.1 LUFS with a -1.4 dBTP peak, which suits YouTube. The video stream is frame-identical to the silent master; only the audio was normalized.
+
+An unnormalized copy of the same export is kept as `demo/out/preflight-demo-final.mp4` at -18.6 LUFS. The silent picture remains `demo/out/preflight-demo.mp4`, and `demo/out/preflight-demo-sound.mp4` is the music and effects mix without voice.
 
 ## The story
 
@@ -51,7 +53,7 @@ The film is rendered from `demo/film.html`, a 14-scene canvas deck at 1920x1080.
 - `demo/preflight-demo.srt`: matching captions for YouTube.
 - `demo/CLIPCHAMP.md`: import, record, music, export and upload steps.
 
-Read at a calm pace. The script is about 315 words, which leaves roughly 20 seconds of air across 2:27.
+Read at a warm pace. The script is about 315 words, which leaves roughly 15 to 20 seconds of air across 2:27. The delivered read is a human woman with a United States accent, warm and lightly cheerful, mixed about 4 to 5 dB above the bed.
 
 ## Soundtrack
 
@@ -110,6 +112,6 @@ ffmpeg -i preflight-demo-remux.mp4 -an -r 30 -c:v libx264 -preset slow -crf 19 -
 ## Upload
 
 1. Follow `demo/CLIPCHAMP.md`.
-2. Upload to YouTube as Unlisted.
+2. Upload `demo/out/preflight-demo-final-loud.mp4` to YouTube as Unlisted.
 3. Add `demo/preflight-demo.srt` as English subtitles.
-4. Put the link in the README line `Demo video: TODO` and in the Superteam submission.
+4. Put the link in the README line `Demo video:` and in the Superteam submission.

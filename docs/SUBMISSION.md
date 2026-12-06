@@ -13,7 +13,7 @@ Mapped to the CoinGecko **Long Tail: Trading & Financial Markets** listing on Su
 | --- | --- | --- |
 | Live app | Done | <https://try-preflight.vercel.app> |
 | Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
-| 2.5-minute demo video | Picture and sound masters done locally; voiceover and upload pending | Local demo project, not committed |
+| 2.5-minute demo video | Finished and verified locally; YouTube upload and link pending | `demo/out/preflight-demo-final-loud.mp4` (local, not committed) |
 | README with setup | Done | `README.md` → *Run locally* |
 | `.env.example` | Done | `.env.example` |
 | "How CoinGecko API is used" | Done | `README.md` → *How the CoinGecko API is used* |
@@ -30,7 +30,7 @@ Mapped to the CoinGecko **Long Tail: Trading & Financial Markets** listing on Su
 | CoinGecko is core | Every verdict input comes from the Onchain API: per-side pool liquidity, fees, volume, holders, authorities, OHLCV, liquidity events. |
 | Solana is meaningful | Injected wallet, real SPL/Token-2022 balances over Helius, Jupiter executable quotes, Jupiter deep link. |
 | User-friendly | One input, one size, one verdict; frozen snapshots work with no key. |
-| Numbers are right | Constant-product model with sell-side depth, fee compounding, multi-pool split, bisection, live-quote reconciliation, 22 unit tests. |
+| Numbers are right | Constant-product model with sell-side depth, fee compounding, multi-pool split, bisection, live-quote reconciliation, 29 unit tests. |
 | Risk visible | Verdict, worst window, risk flags, confidence, assumptions, math drawer. |
 
 ## Pre-submission checks
