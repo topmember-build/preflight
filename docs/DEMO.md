@@ -51,6 +51,32 @@ The film is rendered from `demo/film.html`, a 14-scene canvas deck at 1920x1080.
 
 Read at a calm pace. The script is about 315 words, which leaves roughly 20 seconds of air across 2:27.
 
+## Soundtrack
+
+The music and sound design are generated from scratch with numpy in `demo/audio/build_audio.py`. There are no samples, no third-party tracks and no attribution requirement.
+
+- `demo/audio/music.wav`: the ambient bed, 147.0 seconds.
+- `demo/audio/sfx.wav`: whooshes, impacts, ticks and chimes, timed to the cuts.
+- `demo/audio/mix.wav`: the two stems summed, about -22 LUFS integrated with peaks near -5 dBFS.
+- `demo/out/preflight-demo-sound.mp4`: the silent master with `mix.wav` attached.
+
+The cue times live in `demo/audio/cue-sheet.json` and are regenerated with the WAV files. Rebuild with:
+
+```bash
+python demo/audio/build_audio.py
+ffmpeg -y -i demo/audio/music-dry.wav -af "highpass=f=50,bass=g=-2:f=110,treble=g=3:f=2500,aecho=0.75:0.6:70|140|280:0.34|0.22|0.13,lowpass=f=14000,loudnorm=I=-24:TP=-3:LRA=11" -t 147 -c:a pcm_s24le demo/audio/music.wav
+ffmpeg -y -i demo/audio/sfx-dry.wav -af "aecho=0.7:0.5:45|90|180:0.26|0.15|0.08,lowpass=f=9500,highpass=f=42,volume=18.6dB" -t 147 -c:a pcm_s24le demo/audio/sfx.wav
+ffmpeg -y -i demo/audio/music.wav -i demo/audio/sfx.wav -filter_complex "[0:a][1:a]amix=inputs=2:duration=longest:normalize=0[m]" -map "[m]" -t 147 -c:a pcm_s24le demo/audio/mix.wav
+```
+
+Then mux the picture without re-encoding it:
+
+```bash
+ffmpeg -y -i demo/out/preflight-demo.mp4 -i demo/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart demo/out/preflight-demo-sound.mp4
+```
+
+The WAV files are generated artifacts and are gitignored. The script and cue sheet are committed.
+
 ## Honesty notes
 
 - The thin-pool segment is a frozen snapshot and says so on screen. Do not call it live.

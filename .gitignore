@@ -47,3 +47,8 @@ next-env.d.ts
 /demo/verify/
 /demo/out/
 /demo/out-test/
+
+# generated audio (rebuild with python demo/audio/build_audio.py and ffmpeg)
+/demo/audio/*.wav
+/demo/audio/*.f32
+/demo/audio/spec-*.png

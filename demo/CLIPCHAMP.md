@@ -1,10 +1,12 @@
 # Clipchamp finishing guide
 
-The master `demo/out/preflight-demo.mp4` is 1920x1080, 30 fps, H.264, 2:27, silent by design. You only add voice and music. Do not re-time the picture.
+The master `demo/out/preflight-demo.mp4` is 1920x1080, 30 fps, H.264, 2:27, silent by design. You add the soundtrack and the voice. Do not re-time the picture.
 
 ## What you need
 
-- `demo/out/preflight-demo.mp4`
+- `demo/out/preflight-demo.mp4` (silent picture)
+- `demo/out/preflight-demo-sound.mp4` (picture with the full mix already attached)
+- `demo/audio/music.wav` and `demo/audio/sfx.wav` (separate stems for a voiceover)
 - `demo/VOICEOVER.md` (read this)
 - `demo/preflight-demo.srt` (optional captions for YouTube)
 - A microphone. A phone headset or USB mic is enough. Record in a quiet room, close to the mic, with a soft surface behind you.
@@ -47,14 +49,35 @@ If Clipchamp's recorder fights you, record with Windows **Voice Recorder** or yo
 | 02:13 tagline | "Know your exit before you enter." |
 | 02:19 close | "Know your exit." |
 
-## 3. Add music
+## 3. Add the soundtrack
 
-1. Open the **Content library** and search for `minimal technology`, `ambient tech`, or `corporate ambient`.
-2. Pick one track with no vocals and no big drops. It should sit under the voice like a room tone, not compete with it.
-3. Drag it to a second audio track and trim it to 02:27.
-4. Set music volume to **10 to 15%**. Set voice to **100%**.
-5. Use Clipchamp's **Fade in** and **Fade out** on the music, 1 second at each end.
-6. If the track has a pulse, do not try to cut the picture to it. The film has its own edit.
+The soundtrack is generated from scratch by `demo/audio/build_audio.py`, so there is nothing to license and nothing to attribute. Pick one of the three paths below.
+
+### If you are recording a voiceover (recommended)
+
+Use the stems, because you can set the voice and the bed independently.
+
+1. Import `preflight-demo.mp4`, `music.wav` and `sfx.wav`.
+2. Put the picture on V1. Put your voice on A1 at **100%**.
+3. Put `music.wav` on A2, starting at **00:00**. Set it to about **55%**. Add a 1 second fade in and a 2 second fade out.
+4. Put `sfx.wav` on A3, starting at **00:00**. Set it to about **70%**. The whooshes and impacts are already timed to the cuts, so do not trim or shift the file.
+5. If a whoosh fights a line, lower the SFX track, never the voice.
+6. Do not loop or extend the stems. They run exactly 147.0 seconds.
+
+The mix is deliberately quiet, about -22 LUFS with peaks near -5 dBFS, so a normal voice sits on top without clipping.
+
+### If you are not recording a voiceover
+
+1. Import `preflight-demo-sound.mp4` directly. The picture and the full mix are already married.
+2. Do not add another music track on top. If you add narration later, lower the clip audio to about 45% while the voice speaks.
+
+### If you recorded the voice already and want one file to duck
+
+1. Import `preflight-demo-sound.mp4` as the picture and keep its audio.
+2. Put the recorded voice on a second track.
+3. Set the clip audio to about **45%** for the whole film. The music never drops out, so no beat matching is needed.
+
+The cue sheet is in `demo/audio/cue-sheet.json` if you need to know where a sound lands. The bed is in A minor at 72 BPM and holds one tone, so it will not fight a calm read.
 
 ## 4. Captions
 
