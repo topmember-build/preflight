@@ -217,7 +217,7 @@ export function PreflightResultView({ result }: { result: PreflightResult }) {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <CheckRow ok={result.exit.cost <= 0.02} text="Cost under 2%" />
               <CheckRow ok={result.exit.timeMinutes <= 24 * 60} text="Exit under 24h" />
-              <CheckRow ok={blocking === 0} text={blocking === 0 ? "No red flags" : `${blocking} red flags`} />
+              <CheckRow ok={blocking === 0} text={blocking === 0 ? "No hard flags" : `${blocking} hard flag${blocking === 1 ? "" : "s"}`} />
             </div>
             <p className="text-[10px] text-muted/80">
               The worst triggered check sets the verdict. Nothing is scored or inferred.
@@ -677,7 +677,7 @@ function RiskList({ result }: { result: PreflightResult }) {
         <div>
           {label("Risk flags")}
           <p className="mt-1 text-[12px] text-muted">
-            Token and pool facts from CoinGecko. A red flag blocks the verdict.
+            Token and pool facts from CoinGecko. A hard flag blocks the verdict. A warning does not.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

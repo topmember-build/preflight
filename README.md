@@ -30,9 +30,9 @@
 
 **Preflight** answers the question most trading tools skip: *if I buy this token, who is on the other side when I sell?*
 
-Paste a Solana mint, enter the size you want to trade, and Preflight returns one verdict, `CLEARED`, `CAUTION`, or `NO-GO`, along with the exit cost, time to exit, worst-window cost, and the largest position you can get out of without paying more than 2% or waiting more than a day.
+Paste a Solana mint, enter the size you want to trade, and Preflight returns one verdict, `CLEARED`, `CAUTION`, or `NO-GO`, along with the exit cost, time to exit, worst-window cost, and the largest position you can get out of without paying more than 2% and without waiting more than a day.
 
-> **Live app:** <https://try-preflight.vercel.app> &nbsp;&middot;&nbsp; **Source:** <https://github.com/topmember-build/preflight><br>**Demo video:** `TODO: 3-minute walkthrough`<br>**Built for:** CoinGecko Long Tail: Trading & Financial Markets on Superteam Earn
+> **Live app:** <https://try-preflight.vercel.app> &nbsp;&middot;&nbsp; **Source:** <https://github.com/topmember-build/preflight><br>**Demo video:** `TODO: 2:27 walkthrough`<br>**Built for:** CoinGecko Long Tail: Trading & Financial Markets on Superteam Earn
 
 ---
 
@@ -46,9 +46,9 @@ Existing tools show *price*. Preflight shows *exit*: the cost, the time, the dep
 
 | Verdict | When it is returned |
 | --- | --- |
-| `CLEARED` | Exit cost is under 2%, time to exit is under 24 hours, and no red flag is active. |
+| `CLEARED` | Exit cost is under 2%, time to exit is under 24 hours, and no hard flag is active. |
 | `CAUTION` | One limit is close to the line or a soft flag is present, but the exit is still executable. |
-| `NO-GO` | A hard red flag is active, or the position breaks an exit limit. The card states the reason. |
+| `NO-GO` | A hard flag is active, or the position breaks an exit limit. The card states the reason. |
 
 Every verdict is deterministic. There is no hidden AI score and no black box: the same inputs always produce the same output, and the "Show the math" drawer exposes every formula and input used.
 
@@ -65,7 +65,7 @@ Every verdict is deterministic. There is no hidden AI score and no black box: th
   <img src="docs/showcase-outcomes.png" alt="Preflight no-go verdict and portfolio exit view" width="100%">
 </p>
 <p align="center">
-  <sub><b>Left:</b> thin depth and red flags force a no-go, with the reason stated. <b>Right:</b> every SPL and Token-2022 position ranked by value locked on exit, not paper value.</sub>
+  <sub><b>Left:</b> thin depth and hard flags force a no-go, with the reason stated. <b>Right:</b> every SPL and Token-2022 position ranked by value locked on exit, not paper value.</sub>
 </p>
 
 ### Read-only by design
@@ -79,7 +79,7 @@ The portfolio view reads public balances through Helius. Connect a wallet to rea
   <sub>The same verdict and exit curve on a phone, where most long-tail trading actually happens.</sub>
 </p>
 
-The 3-minute demo script, with the exact numbers each fixture produces, is in [`docs/DEMO.md`](docs/DEMO.md).
+The 2:27 demo is rendered from the live product; the scene timeline, the exact numbers on screen, and the voiceover script are in [`docs/DEMO.md`](docs/DEMO.md) and [`demo/VOICEOVER.md`](demo/VOICEOVER.md).
 
 ## How the model works
 
@@ -113,7 +113,7 @@ This is deliberately a **model**, not a promise. Concentrated-liquidity ranges, 
 
 ## What you get
 
-- **One verdict.** Deterministic rules, no hidden score. A red flag or a broken exit limit produces `NO-GO`.
+- **One verdict.** Deterministic rules, no hidden score. A hard flag or a broken exit limit produces `NO-GO`.
 - **Max safe exit.** The largest size that clears the 2% cost limit and the 24-hour time limit, solved by bisection.
 - **Where the size goes.** Splits the sale across up to eight pools by sell-side depth and shows per-pool impact, fee, and cost.
 - **Worst window.** Stress-tests depth at -50%, volume at -50%, and both together.

@@ -40,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# demo render artifacts (large local captures)
+/demo/raw/
+/demo/stills/
+/demo/verify/
+/demo/out/
+/demo/out-test/

@@ -261,7 +261,7 @@ export function PortfolioView({
             <PortfolioStat
               label="Positions"
               value={String(result.positions.length)}
-              sub={`${result.warnings.length} notes`}
+              sub={`${result.warnings.length} warning${result.warnings.length === 1 ? "" : "s"}`}
             />
           </div>
 

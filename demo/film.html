@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Preflight demo film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+      canvas { display: block; width: 100vw; height: auto; }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" width="1920" height="1080"></canvas>
+    <script src="vendor-mp4-muxer.js"></script>
+    <script>
+      const W = 1920;
+      const H = 1080;
+      const FPS = 30;
+      let DURATION = 147;
+
+      const canvas = document.getElementById("c");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      const C = {
+        bg: "#07090c",
+        ink: "#edf1f7",
+        muted: "#8b95a7",
+        dim: "#5c6675",
+        lime: "#d7fa6b",
+        green: "#5eead4",
+        red: "#ff5a63",
+        line: "rgba(255,255,255,0.10)",
+      };
+
+      const F = {
+        serif: '"Instrument Serif", Georgia, serif',
+        body: "Geist, ui-sans-serif, system-ui, sans-serif",
+        mono: '"Geist Mono", ui-monospace, monospace',
+      };
+
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const lerp = (a, b, p) => a + (b - a) * p;
+      const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+      const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      const enter = (t, start, dur = 0.7) => easeOut(clamp((t - start) / dur, 0, 1));
+
+      function rr(x, y, w, h, r) {
+        const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function txt(s, x, y, o = {}) {
+        ctx.save();
+        ctx.font = o.font || `400 22px ${F.body}`;
+        ctx.fillStyle = o.color || C.ink;
+        ctx.textAlign = o.align || "left";
+        ctx.textBaseline = o.baseline || "alphabetic";
+        ctx.letterSpacing = o.ls || "0px";
+        if (o.alpha !== undefined) ctx.globalAlpha *= o.alpha;
+        if (o.shadow) {
+          ctx.shadowColor = o.shadow;
+          ctx.shadowBlur = o.blur || 24;
+        }
+        ctx.fillText(s, x, y);
+        ctx.restore();
+      }
+
+      function measure(s, font, ls = "0px") {
+        ctx.save();
+        ctx.font = font;
+        ctx.letterSpacing = ls;
+        const w = ctx.measureText(s).width;
+        ctx.restore();
+        return w;
+      }
+
+      function wrap(s, maxW, font, ls = "0px") {
+        ctx.save();
+        ctx.font = font;
+        ctx.letterSpacing = ls;
+        const words = s.split(" ");
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxW && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        ctx.restore();
+        return lines;
+      }
+
+      // ---------- assets ----------
+
+      const ASSETS = {};
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("failed to load " + src));
+          img.src = src;
+        });
+      }
+
+      function downscale(img, width) {
+        const c = document.createElement("canvas");
+        c.width = width;
+        c.height = Math.round((img.height * width) / img.width);
+        const g = c.getContext("2d");
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return c;
+      }
+
+      // Remove the dark page background from the cropped brand lockup so it sits
+      // cleanly on the film background.
+      function keyDark(img) {
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext("2d");
+        g.drawImage(img, 0, 0);
+        const data = g.getImageData(0, 0, c.width, c.height);
+        const p = data.data;
+        for (let i = 0; i < p.length; i += 4) {
+          const m = Math.max(p[i], p[i + 1], p[i + 2]);
+          const a = m < 30 ? 0 : Math.min(1, (m - 30) / 45);
+          p[i + 3] = Math.round(a * 255);
+        }
+        g.putImageData(data, 0, 0);
+        return c;
+      }
+
+      const PAGE = {
+        thin: { h: 2656 },
+        live: { h: 2824 },
+        portfolio: { h: 1247 },
+      };
+
+      // ---------- static layers ----------
+
+      let GRID;
+      let VIGNETTE;
+      const GRAIN = [];
+
+      function buildLayers() {
+        GRID = document.createElement("canvas");
+        GRID.width = W;
+        GRID.height = H;
+        const g = GRID.getContext("2d");
+        g.strokeStyle = "rgba(255,255,255,0.035)";
+        g.lineWidth = 1;
+        for (let x = 0; x <= W; x += 64) {
+          g.beginPath();
+          g.moveTo(x + 0.5, 0);
+          g.lineTo(x + 0.5, H);
+          g.stroke();
+        }
+        for (let y = 0; y <= H; y += 64) {
+          g.beginPath();
+          g.moveTo(0, y + 0.5);
+          g.lineTo(W, y + 0.5);
+          g.stroke();
+        }
+        g.globalCompositeOperation = "destination-in";
+        const mask = g.createRadialGradient(W / 2, H * 0.45, 80, W / 2, H * 0.45, 980);
+        mask.addColorStop(0, "rgba(0,0,0,1)");
+        mask.addColorStop(0.6, "rgba(0,0,0,0.55)");
+        mask.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = mask;
+        g.fillRect(0, 0, W, H);
+
+        VIGNETTE = document.createElement("canvas");
+        VIGNETTE.width = W;
+        VIGNETTE.height = H;
+        const v = VIGNETTE.getContext("2d");
+        const vg = v.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(0.7, "rgba(0,0,0,0.22)");
+        vg.addColorStop(1, "rgba(0,0,0,0.62)");
+        v.fillStyle = vg;
+        v.fillRect(0, 0, W, H);
+
+        for (let n = 0; n < 3; n++) {
+          const c = document.createElement("canvas");
+          c.width = W;
+          c.height = H;
+          const cg = c.getContext("2d");
+          const data = cg.createImageData(W, H);
+          const d = data.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const r = Math.random();
+            const a = r > 0.55 ? Math.floor(Math.random() * 22) : 0;
+            d[i] = 255;
+            d[i + 1] = 255;
+            d[i + 2] = 255;
+            d[i + 3] = a;
+          }
+          cg.putImageData(data, 0, 0);
+          GRAIN.push(c);
+        }
+      }
+
+      function bg() {
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(GRID, 0, 0);
+      }
+
+      function glow(x, y, r, color, alpha) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ctx.restore();
+      }
+
+      function grain(t) {
+        const frame = Math.floor(t * FPS);
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(GRAIN[frame % GRAIN.length], 0, 0);
+        ctx.restore();
+        ctx.drawImage(VIGNETTE, 0, 0);
+      }
+
+      function progress(t) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(0, 0, W, 3);
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(0, 0, W * clamp(t / DURATION, 0, 1), 3);
+        ctx.restore();
+      }
+
+      // ---------- app camera ----------
+
+      function keyframes(local, keys) {
+        if (local <= keys[0].t) return keys[0];
+        for (let i = 1; i < keys.length; i++) {
+          if (local <= keys[i].t) {
+            const a = keys[i - 1];
+            const b = keys[i];
+            const p = easeInOut(clamp((local - a.t) / (b.t - a.t), 0, 1));
+            return { cx: lerp(a.cx, b.cx, p), cy: lerp(a.cy, b.cy, p), z: lerp(a.z, b.z, p) };
+          }
+        }
+        return keys[keys.length - 1];
+      }
+
+      function drawApp(key, cam, alpha = 1) {
+        const asset = ASSETS[key];
+        const page = PAGE[key];
+        const full = cam.z > 1.24;
+        const src = full ? asset.full : asset.half;
+        const px = full ? 2 : 1.5;
+
+        const k = (W / 1440) * cam.z;
+        let ox = W / 2 - cam.cx * k;
+        let oy = H / 2 - cam.cy * k;
+        const iw = 1440 * k;
+        const ih = page.h * k;
+        ox = Math.min(0, Math.max(W - iw, ox));
+        oy = Math.min(0, Math.max(H - ih, oy));
+
+        const x0 = -ox / k;
+        const y0 = -oy / k;
+        const vw = W / k;
+        const vh = H / k;
+
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "medium";
+        ctx.drawImage(src, x0 * px, y0 * px, vw * px, vh * px, 0, 0, W, H);
+        ctx.restore();
+
+        return { k, ox, oy };
+      }
+
+      const map = (tr, x, y) => ({ x: tr.ox + x * tr.k, y: tr.oy + y * tr.k });
+
+      function bracket(tr, rect, color, alpha = 1, pad = 10) {
+        if (alpha <= 0) return;
+        const a = map(tr, rect.x - pad, rect.y - pad);
+        const b = map(tr, rect.x + rect.w + pad, rect.y + rect.h + pad);
+        const x = a.x;
+        const y = a.y;
+        const w = b.x - a.x;
+        const h = b.y - a.y;
+        const L = Math.min(20, Math.abs(w) * 0.18, Math.abs(h) * 0.35);
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x, y + L);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x + L, y);
+        ctx.moveTo(x + w - L, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + L);
+        ctx.moveTo(x + w, y + h - L);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w - L, y + h);
+        ctx.moveTo(x + L, y + h);
+        ctx.lineTo(x, y + h);
+        ctx.lineTo(x, y + h - L);
+        ctx.stroke();
+        ctx.globalAlpha *= 0.07;
+        ctx.fillStyle = color;
+        rr(x, y, w, h, 10);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function chip(text, x, y, color, alpha = 1, align = "left") {
+        if (alpha <= 0) return;
+        const font = `500 12px ${F.mono}`;
+        const ls = "1.6px";
+        const w = measure(text, font, ls) + 26;
+        const px = align === "right" ? x - w : x;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        rr(px, y - 15, w, 30, 15);
+        ctx.fillStyle = "rgba(7,9,12,0.72)";
+        ctx.fill();
+        ctx.strokeStyle = color + "66";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px + 13, y, 2.5, 0, 7);
+        ctx.fill();
+        txt(text, px + 22, y + 4, { font, color, ls });
+        ctx.restore();
+      }
+
+      function lowerThird(local, items) {
+        const first = enter(local, items[0].t, 0.6);
+        if (first > 0) {
+          ctx.save();
+          ctx.globalAlpha *= first;
+          const g = ctx.createLinearGradient(0, 806, 0, 900);
+          g.addColorStop(0, "rgba(7,9,12,0)");
+          g.addColorStop(0.55, "rgba(7,9,12,0.86)");
+          g.addColorStop(1, "rgba(7,9,12,0.985)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 806, W, 94);
+          ctx.fillStyle = "rgba(7,9,12,0.985)";
+          ctx.fillRect(0, 900, W, H - 900);
+          ctx.restore();
+        }
+
+        let idx = 0;
+        for (let i = 0; i < items.length; i++) if (local >= items[i].t) idx = i;
+
+        const drawItem = (it, a) => {
+          if (a <= 0) return;
+          ctx.save();
+          ctx.globalAlpha *= a;
+          ctx.fillStyle = C.lime;
+          ctx.fillRect(96, 922, 28, 2);
+          txt(it.tag, 96, 960, { font: `500 13px ${F.mono}`, color: C.lime, ls: "2.2px" });
+          txt(it.title, 96, 1008, { font: `500 33px ${F.body}`, color: C.ink, ls: "-0.5px" });
+          if (it.sub) txt(it.sub, 96, 1043, { font: `400 17px ${F.body}`, color: C.muted });
+          ctx.restore();
+        };
+
+        const cur = items[idx];
+        drawItem(cur, enter(local, cur.t, 0.5));
+        if (idx > 0) drawItem(items[idx - 1], 1 - enter(local, cur.t, 0.32));
+      }
+
+      function statement(local, tag, line1, line2, color2) {
+        bg();
+        glow(W * 0.28, H * 0.32, 760, "rgba(215,250,107,0.07)", 1);
+        const a0 = enter(local, 0.15);
+        txt(tag, W / 2, 336, {
+          font: `500 13px ${F.mono}`,
+          color: C.lime,
+          ls: "3px",
+          align: "center",
+          alpha: a0,
+        });
+        ctx.save();
+        ctx.globalAlpha *= a0;
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(W / 2 - 22, 368, 44, 2);
+        ctx.restore();
+        const a1 = enter(local, 0.3, 0.9);
+        txt(line1, W / 2, 512, {
+          font: `400 88px ${F.serif}`,
+          align: "center",
+          ls: "-1px",
+          alpha: a1,
+        });
+        if (line2) {
+          const a2 = enter(local, 2.1, 0.9);
+          txt(line2, W / 2, 632, {
+            font: `400 88px ${F.serif}`,
+            align: "center",
+            ls: "-1px",
+            alpha: a2,
+            color: color2 || C.muted,
+          });
+        }
+      }
+
+      // ---------- scenes ----------
+
+      function sceneTitle(t) {
+        bg();
+        glow(360, 320, 820, "rgba(215,250,107,0.10)", 1);
+        glow(1560, 860, 700, "rgba(94,234,212,0.05)", 1);
+
+        const a0 = enter(t, 0.05, 0.7);
+        ctx.save();
+        ctx.globalAlpha *= a0;
+        ctx.drawImage(ASSETS.lockup, 96, 84, 296, 64);
+        ctx.restore();
+
+        const a1 = enter(t, 0.35, 0.9);
+        txt("SOLANA EXIT RISK", 100, 268, {
+          font: `500 13px ${F.mono}`,
+          color: C.lime,
+          ls: "3.2px",
+          alpha: a1,
+        });
+
+        const a2 = enter(t, 0.5, 1.0);
+        txt("Know your exit", 96, 456 + (1 - a2) * 22, {
+          font: `400 128px ${F.serif}`,
+          ls: "-2px",
+          alpha: a2,
+        });
+        const a3 = enter(t, 0.75, 1.0);
+        txt("before you enter.", 96, 590 + (1 - a3) * 22, {
+          font: `400 128px ${F.serif}`,
+          ls: "-2px",
+          color: "rgba(237,241,247,0.34)",
+          alpha: a3,
+        });
+
+        const a4 = enter(t, 1.0, 0.8);
+        ctx.save();
+        ctx.globalAlpha *= a4;
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(100, 664, 72, 3);
+        ctx.restore();
+
+        const a5 = enter(t, 1.2, 0.8);
+        txt("One verdict. One max safe size. Every input auditable.", 100, 726, {
+          font: `400 24px ${F.body}`,
+          color: C.muted,
+          alpha: a5,
+        });
+      }
+
+      function sceneProblem(t) {
+        bg();
+        glow(W * 0.5, H * 0.42, 780, "rgba(255,90,99,0.07)", 1);
+        glow(W * 0.22, H * 0.3, 620, "rgba(215,250,107,0.05)", 1);
+
+        const a0 = enter(t, 0.1);
+        txt("01 / 2:14 AM", W / 2, 352, {
+          font: `500 13px ${F.mono}`,
+          color: C.lime,
+          ls: "3px",
+          align: "center",
+          alpha: a0,
+        });
+        ctx.save();
+        ctx.globalAlpha *= a0;
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(W / 2 - 22, 384, 44, 2);
+        ctx.restore();
+
+        const a1 = enter(t, 0.25, 0.9);
+        txt("Your token is up 38%.", W / 2, 528, {
+          font: `400 86px ${F.serif}`,
+          align: "center",
+          ls: "-1px",
+          alpha: a1,
+        });
+        const a2 = enter(t, 2.7, 0.9);
+        txt("Now try to get out.", W / 2, 646, {
+          font: `400 86px ${F.serif}`,
+          align: "center",
+          ls: "-1px",
+          color: C.red,
+          alpha: a2,
+        });
+      }
+
+      function sceneThin(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 720, cy: 420, z: 1.0 },
+          { t: 7, cx: 720, cy: 560, z: 1.05 },
+          { t: 18, cx: 760, cy: 930, z: 1.12 },
+        ]);
+        const tr = drawApp("thin", cam);
+
+        const ring = enter(t, 1.1, 0.7) * (1 - enter(t, 7.2, 0.6));
+        bracket(tr, { x: 152, y: 652, w: 648, h: 100 }, C.red, ring);
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "02 / THE EXIT",
+            title: "You paste the mint. $20,000 to sell.",
+            sub: "A $378K pool. $189K on the sell side.",
+          },
+          {
+            t: 8.6,
+            tag: "02 / THE EXIT",
+            title: "It is not. The exit costs 9.8%.",
+            sub: "Worst window 17.7%. Two days to sell. No-go.",
+          },
+        ]);
+      }
+
+      function sceneMaxSafe(t) {
+        const cam = { cx: 980, cy: 760, z: 1.36 + easeInOut(clamp(t / 14, 0, 1)) * 0.04 };
+        const tr = drawApp("thin", cam);
+
+        const g = ctx.createLinearGradient(0, 0, 690, 0);
+        g.addColorStop(0, "rgba(7,9,12,0.988)");
+        g.addColorStop(0.82, "rgba(7,9,12,0.975)");
+        g.addColorStop(1, "rgba(7,9,12,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 690, H);
+
+        ctx.save();
+        ctx.filter = "blur(26px)";
+        ctx.fillStyle = "rgba(7,9,12,0.99)";
+        rr(470, 716, 310, 144, 44);
+        ctx.fill();
+        ctx.restore();
+
+        const a0 = enter(t, 0.3);
+        txt("03 / THE LIMIT", 96, 292, {
+          font: `500 13px ${F.mono}`,
+          color: C.lime,
+          ls: "2.4px",
+          alpha: a0,
+        });
+
+        const a1 = enter(t, 0.45);
+        txt("WHY IT IS A NO-GO", 96, 372, {
+          font: `500 13px ${F.mono}`,
+          color: C.muted,
+          ls: "2.4px",
+          alpha: a1,
+        });
+
+        const a2 = enter(t, 0.7, 0.9);
+        txt("9.8%", 96, 552 + (1 - a2) * 16, {
+          font: `600 150px ${F.body}`,
+          ls: "-5px",
+          color: C.red,
+          alpha: a2,
+        });
+
+        const a3 = enter(t, 1.3);
+        txt("Exit cost. Past the 5% hard line.", 96, 606, {
+          font: `400 22px ${F.body}`,
+          color: C.muted,
+          alpha: a3,
+        });
+        txt("Max safe exit: $3,350. Your size is 6.0x.", 96, 638, {
+          font: `400 22px ${F.body}`,
+          color: C.muted,
+          alpha: a3,
+        });
+
+        const a4 = enter(t, 1.1);
+        ctx.save();
+        ctx.globalAlpha *= a4;
+        ctx.fillStyle = "rgba(215,250,107,0.28)";
+        ctx.fillRect(96, 700, 1, 156);
+        ctx.restore();
+
+        const rules = [
+          ["CLEAR", "2% cost, 24h exit", C.lime],
+          ["CAUTION", "up to 5% cost, 7 days", C.ink],
+          ["NO-GO", "above 5%, 7 days, or a hard flag", C.red],
+        ];
+        rules.forEach((r, i) => {
+          const a = enter(t, 1.3 + i * 0.3);
+          const y = 732 + i * 52;
+          txt(r[0], 122, y, {
+            font: `500 13px ${F.mono}`,
+            color: r[2],
+            ls: "1.6px",
+            alpha: a,
+          });
+          txt(r[1], 236, y + 1, {
+            font: `400 21px ${F.body}`,
+            color: C.ink,
+            alpha: a,
+          });
+        });
+
+        const a5 = enter(t, 2.6);
+        txt("The worst check wins. No hidden score.", 96, 936, {
+          font: `500 13px ${F.mono}`,
+          color: C.dim,
+          ls: "1.6px",
+          alpha: a5,
+        });
+
+        bracket(tr, { x: 812, y: 664, w: 336, h: 160 }, C.lime, enter(t, 0.5) * 0.95, 12);
+      }
+
+      function sceneTransition(t) {
+        statement(t, "SAME $20,000 · REAL DEPTH", "Now the same position.", "A token with real depth.", C.ink);
+      }
+
+      function sceneLive(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 720, cy: 400, z: 1.0 },
+          { t: 8, cx: 720, cy: 540, z: 1.05 },
+          { t: 16, cx: 900, cy: 760, z: 1.18 },
+        ]);
+        const tr = drawApp("live", cam);
+
+        bracket(tr, { x: 152, y: 652, w: 648, h: 100 }, C.green, enter(t, 0.7) * (1 - enter(t, 7, 0.6)));
+        bracket(tr, { x: 812, y: 664, w: 336, h: 160 }, C.green, enter(t, 9.2) * 0.9, 12);
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "04 / THE CHECK",
+            title: "This time, check before you buy.",
+            sub: "FARTCOIN, live. Eight pools. $1.8M on the sell side.",
+          },
+          {
+            t: 9.4,
+            tag: "04 / THE CHECK",
+            title: "Cleared. 1.4% to exit.",
+            sub: "12h 40m to sell. Max safe $30,900. Your size, 1.5x.",
+          },
+        ]);
+      }
+
+      function sceneCurve(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 700, cy: 1345, z: 1.08 },
+          { t: 18, cx: 780, cy: 1355, z: 1.12 },
+        ]);
+        drawApp("live", cam);
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "05 / THE PROOF",
+            title: "Cost rises with size.",
+            sub: "Impact plus fees, priced against current sell-side depth.",
+          },
+          {
+            t: 6.2,
+            tag: "05 / THE PROOF",
+            title: "The dashed line is the 2% target.",
+            sub: "Cross it and the verdict steps down.",
+          },
+          {
+            t: 12.2,
+            tag: "05 / THE PROOF",
+            title: "The green dot is the largest safe size.",
+            sub: "$30,900. Your $20,000 sits left of it.",
+          },
+        ]);
+      }
+
+      function scenePools(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 720, cy: 1710, z: 1.11 },
+          { t: 17, cx: 720, cy: 1780, z: 1.15 },
+        ]);
+        const tr = drawApp("live", cam);
+
+        bracket(tr, { x: 148, y: 1656, w: 706, h: 58 }, C.lime, enter(t, 1.2) * (1 - enter(t, 7.4, 0.6)));
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "06 / THE ROUTE",
+            title: "Split across 8 pools by depth.",
+            sub: "96% routes to Raydium: $19,270 into a $1.7M book.",
+          },
+          {
+            t: 8.8,
+            tag: "06 / THE ROUTE",
+            title: "The clock uses routed volume.",
+            sub: "$31.6K/h across these pools, not the global $3M day.",
+          },
+        ]);
+      }
+
+      function sceneAudit(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 720, cy: 2200, z: 1.19 },
+          { t: 13, cx: 720, cy: 2240, z: 1.22 },
+        ]);
+        drawApp("live", cam);
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "07 / THE AUDIT",
+            title: "Every input exposed.",
+            sub: "Depth, fee, volume, participation. No black box.",
+          },
+          {
+            t: 6.4,
+            tag: "07 / THE AUDIT",
+            title: "Checked against a live route.",
+            sub: "Jupiter median gap 0.5 points. Reconciliation +8 bps.",
+          },
+        ]);
+      }
+
+      function sceneValidation(t) {
+        statement(t, "VALIDATION", "A model is not a promise.", "So we check it against a real route.", C.ink);
+      }
+      function scenePortfolio(t) {
+        const cam = keyframes(t, [
+          { t: 0, cx: 720, cy: 520, z: 1.0 },
+          { t: 11, cx: 720, cy: 640, z: 1.02 },
+          { t: 24, cx: 720, cy: 700, z: 1.04 },
+        ]);
+        const tr = drawApp("portfolio", cam);
+
+        bracket(tr, { x: 136, y: 540, w: 348, h: 158 }, C.green, enter(t, 0.9) * (1 - enter(t, 16.6, 0.6)));
+        bracket(tr, { x: 142, y: 776, w: 1160, h: 66 }, C.red, enter(t, 17.2) * 0.9);
+
+        lowerThird(t, [
+          {
+            t: 0.5,
+            tag: "08 / THE WALLET",
+            title: "Now price the whole wallet.",
+            sub: "Every SPL and Token-2022 balance, marked at exit.",
+          },
+          {
+            t: 10,
+            tag: "08 / THE WALLET",
+            title: "83.5% kept. $7,069 locked.",
+            sub: "The gap between paper value and exit value.",
+          },
+          {
+            t: 17,
+            tag: "08 / THE WALLET",
+            title: "One dead token. $5,000 with no exit.",
+            sub: "Positions ranked by value locked on the way out.",
+          },
+        ]);
+      }
+
+      function sceneStack(t) {
+        bg();
+        glow(W * 0.5, 120, 900, "rgba(215,250,107,0.06)", 1);
+
+        const a0 = enter(t, 0.1);
+        txt("09 / THE STACK", 96, 178, {
+          font: `500 13px ${F.mono}`,
+          color: C.lime,
+          ls: "2.4px",
+          alpha: a0,
+        });
+        const a1 = enter(t, 0.3);
+        txt("Built on data you can check.", 96, 262, {
+          font: `400 64px ${F.serif}`,
+          ls: "-1px",
+          alpha: a1,
+        });
+
+        const cards = [
+          {
+            n: "01",
+            role: "MARKET DATA",
+            name: "CoinGecko",
+            body: "Pools, sell-side depth, volume, holders, mint and freeze authority.",
+            foot: "The core of every verdict",
+          },
+          {
+            n: "02",
+            role: "ROUTE VALIDATION",
+            name: "Jupiter",
+            body: "Executable sell quotes at four sizes, compared against the model.",
+            foot: "A model checked by a route",
+          },
+          {
+            n: "03",
+            role: "WALLET BALANCES",
+            name: "Helius",
+            body: "Every SPL and Token-2022 account owned by the wallet.",
+            foot: "The whole wallet, priced",
+          },
+        ];
+
+        const cw = 536;
+        const gap = 24;
+        const startX = (W - (cw * 3 + gap * 2)) / 2;
+
+        cards.forEach((card, i) => {
+          const a = enter(t, 0.55 + i * 0.3, 0.8);
+          const x = startX + i * (cw + gap);
+          const y = 348 + (1 - a) * 18;
+
+          ctx.save();
+          ctx.globalAlpha *= a;
+          rr(x, y, cw, 360, 18);
+          ctx.fillStyle = "rgba(255,255,255,0.022)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.09)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = C.lime;
+          ctx.fillRect(x + 32, y + 32, 22, 2);
+
+          txt(card.n, x + 32, y + 74, {
+            font: `500 13px ${F.mono}`,
+            color: C.lime,
+            ls: "2px",
+          });
+          txt(card.role, x + cw - 32, y + 74, {
+            font: `500 12px ${F.mono}`,
+            color: C.dim,
+            ls: "1.8px",
+            align: "right",
+          });
+
+          txt(card.name, x + 32, y + 150, {
+            font: `600 44px ${F.body}`,
+            ls: "-1px",
+          });
+
+          const lines = wrap(card.body, cw - 64, `400 19px ${F.body}`);
+          lines.forEach((line, li) => {
+            txt(line, x + 32, y + 208 + li * 30, {
+              font: `400 19px ${F.body}`,
+              color: C.muted,
+            });
+          });
+
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.fillRect(x + 32, y + 296, cw - 64, 1);
+          txt(card.foot, x + 32, y + 330, {
+            font: `400 14px ${F.mono}`,
+            color: C.dim,
+            ls: "0.6px",
+          });
+          ctx.restore();
+        });
+
+        const a2 = enter(t, 1.7);
+        txt("All calls are server-side. No API key reaches the browser.", W / 2, 812, {
+          font: `400 17px ${F.body}`,
+          color: C.muted,
+          align: "center",
+          alpha: a2,
+        });
+
+        const a3 = enter(t, 2.1);
+        const items = ["COINGECKO", "JUPITER", "HELIUS"];
+        let total = 0;
+        const widths = items.map((it) => measure(it, `500 12px ${F.mono}`, "2.4px") + 52);
+        total = widths.reduce((s, w) => s + w, 0) + 16 * 2;
+        let x = (W - total) / 2;
+        items.forEach((it, i) => {
+          ctx.save();
+          ctx.globalAlpha *= a3;
+          rr(x, 858, widths[i], 34, 17);
+          ctx.strokeStyle = "rgba(255,255,255,0.10)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          txt(it, x + widths[i] / 2, 880, {
+            font: `500 12px ${F.mono}`,
+            color: C.ink,
+            ls: "2.4px",
+            align: "center",
+          });
+          ctx.restore();
+          x += widths[i] + 16;
+        });
+      }
+
+      function sceneTagline(t) {
+        bg();
+        glow(W / 2, H * 0.42, 900, "rgba(215,250,107,0.09)", 1);
+
+        const a0 = enter(t, 0.1, 0.8);
+        ctx.save();
+        ctx.globalAlpha *= a0;
+        ctx.drawImage(ASSETS.lockup, W / 2 - 148, 268, 296, 64);
+        ctx.restore();
+
+        const a1 = enter(t, 0.5, 1.0);
+        txt("Know your exit", W / 2, 560 + (1 - a1) * 20, {
+          font: `400 112px ${F.serif}`,
+          align: "center",
+          ls: "-2px",
+          alpha: a1,
+        });
+        const a2 = enter(t, 0.85, 1.0);
+        txt("before you enter.", W / 2, 690 + (1 - a2) * 20, {
+          font: `400 112px ${F.serif}`,
+          align: "center",
+          ls: "-2px",
+          color: "rgba(237,241,247,0.34)",
+          alpha: a2,
+        });
+
+        const a3 = enter(t, 1.4);
+        ctx.save();
+        ctx.globalAlpha *= a3;
+        ctx.fillStyle = C.lime;
+        ctx.fillRect(W / 2 - 36, 766, 72, 3);
+        ctx.restore();
+      }
+
+      function sceneEnd(t) {
+        bg();
+        glow(220, 180, 820, "rgba(215,250,107,0.09)", 1);
+        glow(1760, 880, 760, "rgba(94,234,212,0.05)", 1);
+
+        const a0 = enter(t, 0.1, 0.8);
+        ctx.save();
+        ctx.globalAlpha *= a0;
+        ctx.drawImage(ASSETS.lockup, 132, 112, 296, 64);
+        ctx.restore();
+
+        const a1 = enter(t, 0.35);
+        txt("Exit risk for Solana", 132, 300, {
+          font: `400 58px ${F.serif}`,
+          ls: "-1px",
+          alpha: a1,
+        });
+        txt("long-tail tokens.", 132, 366, {
+          font: `400 58px ${F.serif}`,
+          ls: "-1px",
+          color: C.muted,
+          alpha: a1,
+        });
+        txt("One verdict. One max safe size.", 134, 430, {
+          font: `400 20px ${F.body}`,
+          color: C.muted,
+          alpha: enter(t, 0.55),
+        });
+
+        const a2 = enter(t, 0.7);
+        txt("try-preflight.vercel.app", W - 132, 300, {
+          font: `600 54px ${F.body}`,
+          align: "right",
+          ls: "-1.4px",
+          alpha: a2,
+        });
+        const a3 = enter(t, 0.9);
+        txt("github.com/topmember-build/preflight", W - 132, 352, {
+          font: `400 19px ${F.mono}`,
+          color: C.muted,
+          align: "right",
+          ls: "0.2px",
+          alpha: a3,
+        });
+        chip("LIVE NOW", W - 132, 412, C.lime, enter(t, 1.1), "right");
+
+        const a4 = enter(t, 1.25);
+        ctx.save();
+        ctx.globalAlpha *= a4;
+        ctx.fillStyle = "rgba(255,255,255,0.10)";
+        ctx.fillRect(132, 560, W - 264, 1);
+        ctx.restore();
+
+        const stats = [
+          ["ONE VERDICT", "Cleared, caution, or no-go.", "The worst check decides."],
+          ["TWO TARGETS", "2% exit cost. 24 hours.", "The safe exit test."],
+          ["EVERY INPUT", "Depth, fee, volume, size.", "Deterministic and auditable."],
+        ];
+        stats.forEach((s, i) => {
+          const a = enter(t, 1.4 + i * 0.15);
+          const x = 132 + i * 552;
+          txt(s[0], x, 620, {
+            font: `500 12px ${F.mono}`,
+            color: C.lime,
+            ls: "2px",
+            alpha: a,
+          });
+          txt(s[1], x, 664, {
+            font: `500 26px ${F.body}`,
+            ls: "-0.4px",
+            alpha: a,
+          });
+          txt(s[2], x, 696, {
+            font: `400 16px ${F.body}`,
+            color: C.muted,
+            alpha: a,
+          });
+        });
+
+        const a5 = enter(t, 1.75);
+        ctx.save();
+        ctx.globalAlpha *= a5;
+        ctx.fillStyle = "rgba(255,255,255,0.10)";
+        ctx.fillRect(132, 776, W - 264, 1);
+        ctx.restore();
+
+        const a6 = enter(t, 1.9);
+        txt("Market data CoinGecko", 132, 828, {
+          font: `500 12px ${F.mono}`,
+          color: C.dim,
+          ls: "1.8px",
+          alpha: a6,
+        });
+        txt("Route validation Jupiter", 452, 828, {
+          font: `500 12px ${F.mono}`,
+          color: C.dim,
+          ls: "1.8px",
+          alpha: a6,
+        });
+        txt("Wallet balances Helius", 772, 828, {
+          font: `500 12px ${F.mono}`,
+          color: C.dim,
+          ls: "1.8px",
+          alpha: a6,
+        });
+        txt("Built for the CoinGecko Long Tail hackathon", W - 132, 828, {
+          font: `500 12px ${F.mono}`,
+          color: C.dim,
+          ls: "1.8px",
+          align: "right",
+          alpha: a6,
+        });
+
+        txt("Every number is reproducible.", 132, 922, {
+          font: `400 30px ${F.body}`,
+          color: C.ink,
+          alpha: enter(t, 2.05),
+        });
+        txt("Paste a mint. Set a size. Know your exit.", 132, 962, {
+          font: `400 19px ${F.body}`,
+          color: C.muted,
+          alpha: enter(t, 2.25),
+        });
+      }
+
+      // ---------- timeline ----------
+
+      const SCENES = [
+        { start: 0, end: 5, draw: sceneTitle },
+        { start: 5, end: 12, draw: sceneProblem },
+        { start: 12, end: 30, draw: sceneThin },
+        { start: 30, end: 40, draw: sceneMaxSafe },
+        { start: 40, end: 44, draw: sceneTransition },
+        { start: 44, end: 60, draw: sceneLive },
+        { start: 60, end: 75, draw: sceneCurve },
+        { start: 75, end: 89, draw: scenePools },
+        { start: 89, end: 99, draw: sceneAudit },
+        { start: 99, end: 104, draw: sceneValidation },
+        { start: 104, end: 123, draw: scenePortfolio },
+        { start: 123, end: 133, draw: sceneStack },
+        { start: 133, end: 139, draw: sceneTagline },
+        { start: 139, end: 147, draw: sceneEnd },
+      ];
+
+      function render(t) {
+        t = clamp(t, 0, DURATION - 0.001);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        let idx = SCENES.findIndex((s) => t >= s.start && t < s.end);
+        if (idx < 0) idx = SCENES.length - 1;
+        const cur = SCENES[idx];
+        const local = t - cur.start;
+
+        if (idx > 0 && local < 0.5) {
+          const prev = SCENES[idx - 1];
+          prev.draw(prev.end - prev.start - 0.001);
+          ctx.save();
+          ctx.globalAlpha = easeInOut(local / 0.5);
+          cur.draw(local);
+          ctx.restore();
+        } else {
+          cur.draw(local);
+        }
+
+        grain(t);
+        progress(t);
+      }
+
+      // ---------- boot ----------
+
+      async function init() {
+        buildLayers();
+        const [thin, live, portfolio, lockup] = await Promise.all([
+          loadImage("raw/thin.png"),
+          loadImage("raw/live.png"),
+          loadImage("raw/portfolio.png"),
+          loadImage("raw/lockup.png"),
+        ]);
+        ASSETS.thin = { full: thin, half: downscale(thin, 2160) };
+        ASSETS.live = { full: live, half: downscale(live, 2160) };
+        ASSETS.portfolio = { full: portfolio, half: downscale(portfolio, 2160) };
+        ASSETS.lockup = keyDark(lockup);
+
+        await document.fonts.load(`400 100px "Instrument Serif"`);
+        await document.fonts.load(`500 40px "Geist"`);
+        await document.fonts.load(`600 40px "Geist"`);
+        await document.fonts.load(`400 20px "Geist Mono"`);
+        await document.fonts.load(`500 20px "Geist Mono"`);
+        await document.fonts.ready;
+
+        const params = new URLSearchParams(location.search);
+        if (params.has("duration")) DURATION = Number(params.get("duration"));
+        const t = params.has("t") ? Number(params.get("t")) : 0;
+        render(t);
+
+        window.__ready = true;
+
+        if (location.hash === "#record") {
+          await new Promise((r) => setTimeout(r, 600));
+          await record();
+        }
+      }
+
+      function pickMime() {
+        const candidates = [
+          "video/mp4;codecs=avc1.640028",
+          "video/mp4;codecs=avc1.4D401F",
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4",
+        ];
+        for (const m of candidates) {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        }
+        return "";
+      }
+
+      function triggerDownload(blob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "preflight-demo.mp4";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 60000);
+      }
+
+      async function record() {
+        if (typeof VideoEncoder !== "undefined" && typeof Mp4Muxer !== "undefined") {
+          try {
+            await recordOffline();
+            return;
+          } catch (err) {
+            console.error("offline encode failed", err);
+            document.title = "ERROR " + err.message;
+            window.__encodeError = String(err);
+            return;
+          }
+        }
+        await recordRealtime();
+      }
+
+      async function recordOffline() {
+        const width = W;
+        const height = H;
+        const fps = FPS;
+        const candidates = ["avc1.640028", "avc1.4D401F", "avc1.42E01E"];
+        let config = null;
+        for (const codec of candidates) {
+          const candidate = {
+            codec,
+            width,
+            height,
+            bitrate: 14000000,
+            framerate: fps,
+            avc: { format: "avc" },
+          };
+          const support = await VideoEncoder.isConfigSupported(candidate);
+          if (support.supported) {
+            config = support.config;
+            break;
+          }
+        }
+        if (!config) throw new Error("no H.264 encoder");
+
+        const muxer = new Mp4Muxer.Muxer({
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: "avc", width, height },
+          fastStart: "in-memory",
+          firstTimestampBehavior: "offset",
+        });
+        let encodeError = null;
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (err) => {
+            encodeError = err;
+          },
+        });
+        encoder.configure(config);
+
+        const total = Math.round(DURATION * fps);
+        window.__encode = { frame: 0, total, phase: "encoding" };
+        for (let f = 0; f < total; f++) {
+          if (encodeError) throw encodeError;
+          window.__encode.frame = f;
+          render(f / fps);
+          const frame = new VideoFrame(canvas, {
+            timestamp: Math.round((f * 1e6) / fps),
+            duration: Math.round(1e6 / fps),
+          });
+          encoder.encode(frame, { keyFrame: f % (fps * 2) === 0 });
+          frame.close();
+          if (f % 10 === 0) {
+            document.title = `RENDER ${f} / ${total}`;
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          if (encoder.encodeQueueSize > 12) {
+            await new Promise((r) => setTimeout(r, 60));
+          }
+        }
+
+        await encoder.flush();
+        if (encodeError) throw encodeError;
+        encoder.close();
+        muxer.finalize();
+        window.__encode.phase = "muxed";
+
+        const blob = new Blob([muxer.target.buffer], { type: "video/mp4" });
+        triggerDownload(blob);
+        document.title = "DONE " + blob.size;
+      }
+
+      async function recordRealtime() {
+        const stream = canvas.captureStream(FPS);
+        const mime = pickMime();
+        const rec = new MediaRecorder(stream, {
+          mimeType: mime || undefined,
+          videoBitsPerSecond: 12000000,
+        });
+        const chunks = [];
+        rec.ondataavailable = (e) => {
+          if (e.data && e.data.size) chunks.push(e.data);
+        };
+        const stopped = new Promise((resolve) => (rec.onstop = resolve));
+
+        document.title = "RECORDING";
+        rec.start(1000);
+        const t0 = performance.now();
+
+        await new Promise((resolve) => {
+          function frame() {
+            const t = (performance.now() - t0) / 1000;
+            if (t >= DURATION) {
+              render(DURATION - 0.001);
+              resolve();
+              return;
+            }
+            render(t);
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+        });
+
+        await new Promise((r) => setTimeout(r, 400));
+        rec.stop();
+        await stopped;
+
+        const blob = new Blob(chunks, { type: mime.split(";")[0] || "video/mp4" });
+        triggerDownload(blob);
+        document.title = "DONE " + blob.size;
+      }
+
+      window.__posterAt = (t) => {
+        render(t);
+        return canvas.toDataURL("image/png");
+      };
+
+      window.__bench = () => {
+        const t0 = performance.now();
+        for (let i = 0; i < 60; i++) render(i / 30);
+        return (performance.now() - t0) / 60;
+      };
+
+      window.__benchParts = () => {
+        const time = (fn) => {
+          for (let i = 0; i < 5; i++) fn(i);
+          const t0 = performance.now();
+          for (let i = 0; i < 30; i++) {
+            fn(i);
+            ctx.getImageData(0, 0, 1, 1);
+          }
+          return (performance.now() - t0) / 30;
+        };
+        return {
+          bg: time(() => bg()),
+          appFull: time(() => drawApp("live", { cx: 720, cy: 760, z: 1.3 })),
+          appHalf: time(() => drawApp("live", { cx: 720, cy: 400, z: 1.0 })),
+          grain: time((i) => grain(i / 30)),
+          text: time(() => txt("Preflight sample headline", 200, 500, { font: `500 40px ${F.body}` })),
+          full: time((i) => render(i / 30)),
+        };
+      };
+
+      init().catch((err) => {
+        document.title = "ERROR " + err.message;
+        console.error(err);
+      });
+    </script>
+  </body>
+</html>

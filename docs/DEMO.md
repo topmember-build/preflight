@@ -1,104 +1,87 @@
-# 3-minute demo script
+# 2:27 demo video
 
-Record at 1440×900 (or 1920×1080), browser zoom 100%, no bookmarks bar. Two takes max: the demo data is deterministic, so every number below will match.
+The finished master is `demo/out/preflight-demo.mp4`: 1920x1080, 30 fps, H.264, 2:27, silent. Voice and music are added in Clipchamp using `demo/VOICEOVER.md` and `demo/CLIPCHAMP.md`.
 
-Pre-open these tabs:
+## The story
 
-1. `https://try-preflight.vercel.app/?demo=thin&size=20000`: thin pool, no-go
-2. `https://try-preflight.vercel.app/?demo=deep&size=20000`: deep pool, cleared
-3. `https://try-preflight.vercel.app/?tab=portfolio&demo=deep`: portfolio view
+The film follows one position through one night, then widens to the whole wallet.
 
-Keep the app in the front tab. Move the cursor slowly and deliberately; do not scroll past the verdict card while talking.
+1. It is 2:14 in the morning and the token is up 38%. The trader wants out.
+2. The pool looks deep enough, but the exit costs 9.8% and takes two days. Preflight says no-go.
+3. The limit is explained: the 9.8% cost is past the 5% hard line, and the max safe exit is $3,350.
+4. The same $20,000 is run against a live token with real depth. It clears.
+5. The model is proved: the curve, the route, and the Jupiter check.
+6. The same question scales to the whole wallet.
+7. Close on the promise: know your exit before you enter.
 
----
+## What the film shows
 
-## 0:00 to 0:20 · The problem
+The picture is built from real screenshots of the running app, not a mockup:
 
-**On screen:** the thin-pool NO-GO verdict, mouse resting near the verdict.
+- **Thin pool:** the frozen 4 Dec WOJAK snapshot, labeled `FROZEN SNAPSHOT` on screen. Exit cost 9.8%, worst window 17.7%, 2.0 days, max safe $3,350 on a $378k pool with $189k on the sell side.
+- **Deep pool:** live FARTCOIN data captured from the deployment. Cleared, 1.4% exit cost, 2.5% worst window, 12h 40m, $1.8M sell-side depth, max safe $30,900, 8 pools, $19,270 to the deepest Raydium book. Jupiter validation shows a 0.5 pp median gap and a +8 bps CoinGecko reconciliation.
+- **Wallet:** the labeled sample wallet. $42,900 paper value, $35,831 exit value, 83.5% kept.
 
-**Say:**
+The film is rendered from `demo/film.html`, a 14-scene canvas deck at 1920x1080. Camera moves, lower thirds, brackets and chapter cards are part of the master, so nothing needs to be re-timed in the editor.
 
-> Long-tail tokens look liquid right up until you try to leave. This token shows a $378k pool and a live chart. But if I want to sell $20,000, the actual exit costs 9.8% and takes two days.
->
-> This is Preflight. You paste a Solana mint, enter a position size, and it tells you one thing: can you get out?
+## Timeline
 
-## 0:20 to 0:50 · One verdict, and the max safe size
+| Time | Scene | On screen |
+| --- | --- | --- |
+| 0:00 | Title | `Know your exit before you enter.` |
+| 0:05 | 2:14 AM | `Your token is up 38%. Now try to get out.` |
+| 0:12 | The exit | WOJAK `NO-GO`, 9.8% exit, $3,350 max safe |
+| 0:30 | The limit | 9.8% past the 5% hard line, the three-tier ladder |
+| 0:40 | Transition | `Same $20,000. A token with real depth.` |
+| 0:44 | The check | FARTCOIN `CLEARED`, 1.4%, $30,900 |
+| 1:00 | The proof | Cost vs size, 2% line, max safe dot |
+| 1:15 | The route | 8 pools, 96% to Raydium, routed volume sets the clock |
+| 1:29 | The audit | Model inputs, Jupiter quote check, price reconciliation |
+| 1:39 | Validation | `A model is not a promise.` |
+| 1:44 | The wallet | Sample wallet, $42,900 paper, $35,831 exit |
+| 2:03 | The stack | CoinGecko, Jupiter, Helius, server-side only |
+| 2:13 | Tagline | `Know your exit before you enter.` |
+| 2:19 | End card | Live URL, repo, three guarantees |
 
-**On screen:** point at `NO-GO`, then the `MAX SAFE EXIT $3,350` bar.
+## Voiceover and captions
 
-**Say:**
+- `demo/VOICEOVER.md`: full script with timecodes, pronunciation, story beats and honesty notes.
+- `demo/preflight-demo.srt`: matching captions for YouTube.
+- `demo/CLIPCHAMP.md`: import, record, music, export and upload steps.
 
-> No-go, because the exit breaks both limits. Exit cost is above 5%, and time to exit is two days. My size is six times the maximum safe exit, $3,350.
->
-> Those limits are fixed and public: 2% exit cost, 24 hours. There is no hidden risk score. You can read the rules on the card.
+Read at a calm pace. The script is about 315 words, which leaves roughly 20 seconds of air across 2:27.
 
-**On screen:** hover the three reasons under the bar, then the red `WORST WINDOW 17.7%` tile.
+## Honesty notes
 
-**Say:**
+- The thin-pool segment is a frozen snapshot and says so on screen. Do not call it live.
+- The deep segment is live FARTCOIN data from the deployment at capture time. The numbers above are the ones in the picture.
+- The wallet is a labeled sample, not a customer.
+- The Jupiter median gap in the film is 0.5 pp because that is what the app screenshot reports. Do not substitute a different number.
+- Time to exit uses the 24h volume of the pools the sale routes through, not the token's global 24h volume. The header volume includes venues the sale cannot touch.
+- The verdict ladder is 2% cost and 24h for clear, up to 5% and 7 days for caution, and a no-go above either hard line or on a hard flag. The max safe size is the largest size that clears the 2% and 24h targets.
+- The thin case is a no-go because the exit costs 9.8%, past the 5% hard line. The 6.0x multiple is context, not the cause.
 
-> And it is not just today. If depth halves, the same position costs 17.7%. That is the stress test, not a forecast.
+## Re-rendering the film
 
-## 0:50 to 1:20 · The same size on a deep pool
+Only needed if the UI or the numbers change. The 2x page captures behind the film are local working files and are not committed, so a re-render needs a fresh capture pass first.
 
-**On screen:** click the `FARTCOIN deep · 4 Dec` snapshot chip. Let the verdict render.
+1. Serve the repo over HTTP and open `demo/film.html`.
+2. Add `?t=50` to freeze a timestamp.
+3. Add `#record` to render all 4410 frames through WebCodecs and download a clean 30 fps MP4. This is an offline frame-by-frame encode, not a screen recording, so the duration and frame rate are exact. A short test run is `?duration=12#record`.
+4. Check duration, resolution and frame rate with `ffprobe` before uploading. The master should report 147.0 seconds and 4410 frames.
 
-**Say:**
+The offline encoder uses [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (MIT), vendored in `demo/vendor-mp4-muxer.js`.
 
-> Same $20,000, a token with real depth. Cleared. The exit costs 1.2%, takes about seven hours, and the maximum safe exit is $36,900, nearly twice my position.
+If WebCodecs is unavailable, the page falls back to MediaRecorder. That path produces a fragmented MP4 with a zero duration in `mvhd`; remux and normalize it before use:
 
-**On screen:** move to the exit-cost curve. Point at the vertical line at `YOUR SIZE`, then the dashed line at `MAX SAFE`.
+```bash
+ffmpeg -i preflight-demo.mp4 -c copy -movflags +faststart preflight-demo-remux.mp4
+ffmpeg -i preflight-demo-remux.mp4 -an -r 30 -c:v libx264 -preset slow -crf 19 -pix_fmt yuv420p -profile:v high -level 4.1 -movflags +faststart preflight-demo.mp4
+```
 
-**Say:**
+## Upload
 
-> This curve is the whole model in one picture. Cost rises with size. The dashed line is the 2% limit. The vertical line is where my size sits. The green dot is the largest size that still clears it.
-
-## 1:20 to 1:50 · Where the size actually goes
-
-**On screen:** scroll to `WHERE THE SIZE GOES` and `RISK FLAGS`.
-
-**Say:**
-
-> Preflight does not pretend there is one pool. It splits the sale across every pool by sell-side depth, here four pools, led by a $2M Raydium book - so each pool absorbs the same marginal impact.
->
-> Next to it, the token facts that change the exit: holder concentration, mint and freeze authority, honeypot status, locked liquidity, pool age. Any red flag blocks the verdict outright.
-
-## 1:50 to 2:15 · Auditable, and checked against a real route
-
-**On screen:** open `Show the math`, scroll the inputs. Then close it and scroll to `MODEL VS LIVE JUPITER ROUTE` and `PRICE RECONCILIATION`.
-
-**Say:**
-
-> Every input is exposed: depth, fee, volume, participation - so you can argue with the model instead of trusting it.
->
-> And because a model is not a promise, Preflight also pulls live Jupiter sell quotes at four sizes and reports the gap between the model and the executable route, plus a CoinGecko-versus-Jupiter price check.
-
-## 2:15 to 2:40 · The portfolio view
-
-**On screen:** switch to `Portfolio` and click `Sample wallet`. Then point at `DEAD`, `WOJAK`, and the `VALUE YOU KEEP 83.5%` tile.
-
-**Say:**
-
-> The same engine runs on a whole wallet. It reads every SPL and Token-2022 balance through Helius, prices each token with CoinGecko, and ranks positions by value locked on exit.
->
-> This wallet shows $42,900 on paper and $35,831 if it sold today. One dead token accounts for most of the gap. Click any row and it opens the full preflight for that mint.
-
-## 2:40 to 3:00 · Close
-
-**On screen:** back to the deep-pool verdict, then the footer.
-
-**Say:**
-
-> Preflight is built on the CoinGecko Onchain API for depth, pools and token facts, Jupiter for route validation, and Helius for wallet balances. It is live, the repo is public, and every number is reproducible.
->
-> Know your exit before you enter.
-
----
-
-## Capture notes
-
-- Record the browser window only, 30 fps, H.264. Keep the file under 100 MB.
-- Add a title card for 2 seconds if the platform allows: `Preflight: know your exit before you enter`.
-- Do not add background music louder than the voice. If there is no voiceover, add captions with the lines above.
-- Verify before recording: `/api/health` shows `coingecko: true` when keys are configured, or leave the frozen snapshots on and say "frozen snapshot" once, on camera, so the numbers are not misrepresented.
-- The thin fixture numbers on screen are: exit cost **9.8%**, worst window **17.7%**, time **2.0 days**, max safe **$3,350**, depth **$189k**.
-- The deep fixture numbers are: exit cost **1.2%**, worst window **2.1%**, time **7.1 hours**, max safe **$36,900**, depth **$2.07M**.
+1. Follow `demo/CLIPCHAMP.md`.
+2. Upload to YouTube as Unlisted.
+3. Add `demo/preflight-demo.srt` as English subtitles.
+4. Put the link in the README line `Demo video: TODO` and in the Superteam submission.

@@ -1,0 +1,111 @@
+# Clipchamp finishing guide
+
+The master `demo/out/preflight-demo.mp4` is 1920x1080, 30 fps, H.264, 2:27, silent by design. You only add voice and music. Do not re-time the picture.
+
+## What you need
+
+- `demo/out/preflight-demo.mp4`
+- `demo/VOICEOVER.md` (read this)
+- `demo/preflight-demo.srt` (optional captions for YouTube)
+- A microphone. A phone headset or USB mic is enough. Record in a quiet room, close to the mic, with a soft surface behind you.
+
+## 1. Start the project
+
+1. Open Clipchamp and choose **Create a new video**.
+2. Click **Import media** and select `preflight-demo.mp4`.
+3. Drag it to the timeline. Confirm the project reads **1920x1080** and **30 fps** in the export panel.
+4. Play the first 5 seconds once. You should see the title and the progress bar moving. The file has no audio track, so the timeline is silent.
+
+## 2. Record the voiceover
+
+Record in one pass if you can. It keeps the energy even and saves an hour of splicing.
+
+1. Put the playhead at **00:00**.
+2. In Clipchamp, open **Record & create > Audio** and pick your microphone.
+3. Have `VOICEOVER.md` open on a second screen or phone. Read each block when its scene starts.
+4. Stop at **02:27**.
+5. If a line lands late, do not stretch the video. Re-record that block and place the new take on an audio track under the picture, nudged to the timecode.
+
+If Clipchamp's recorder fights you, record with Windows **Voice Recorder** or your phone, import the file, and cut the dead air between blocks. The timecodes in `VOICEOVER.md` are the edit points.
+
+### Timing checkpoints
+
+| Picture | Your line should be finishing |
+| --- | --- |
+| 00:05 title | "Almost nobody prices the way out." |
+| 00:12 2:14 AM | "You hit sell." |
+| 00:30 the exit | "Two days to sell. No-go." |
+| 00:40 the limit | "Past 5% or 7 days, no-go." |
+| 00:44 transition | "A token with real depth." |
+| 01:00 the check | "Your size sits inside it." |
+| 01:15 the proof | "Your 20 thousand sits left of it." |
+| 01:29 the route | "$31.6K an hour." |
+| 01:39 the audit | "Reconciliation: eight basis points." |
+| 01:39 validation | "A model is not a promise." |
+| 02:03 the wallet | "One dead token is $5,000 of it." |
+| 02:13 the stack | "No API key in the browser." |
+| 02:19 tagline | "Know your exit before you enter." |
+| 02:27 end | "Know your exit." |
+
+## 3. Add music
+
+1. Open the **Content library** and search for `minimal technology`, `ambient tech`, or `corporate ambient`.
+2. Pick one track with no vocals and no big drops. It should sit under the voice like a room tone, not compete with it.
+3. Drag it to a second audio track and trim it to 02:27.
+4. Set music volume to **10 to 15%**. Set voice to **100%**.
+5. Use Clipchamp's **Fade in** and **Fade out** on the music, 1 second at each end.
+6. If the track has a pulse, do not try to cut the picture to it. The film has its own edit.
+
+## 4. Captions
+
+Do not burn captions into the picture. The film already has lower thirds, and a second text layer will cover them.
+
+For accessibility, add the SRT on YouTube after upload:
+
+1. Open **YouTube Studio > Subtitles**.
+2. Select the video, choose **English**, and upload `preflight-demo.srt`.
+3. Fix any line that YouTube flags, then publish.
+
+If you must have captions inside Clipchamp, place them at the top of the frame, not the bottom, and use a small font. The lower third sits from 900 to 1080 pixels.
+
+## 5. Export
+
+1. Click **Export**.
+2. Choose **1080p**.
+3. Keep **30 fps**.
+4. Choose the **Recommended** bitrate. Do not pick 4K; the source is 1080p.
+5. Name the file `preflight-demo-final.mp4`.
+6. Play the exported file start to finish before uploading. Check these three frames:
+   - 00:50 shows `CLEARED` and `1.4%`.
+   - 01:20 shows `Allocated $20,000 across 8 pools`.
+   - 01:50 shows `$42,900` paper value and `$35,831` exit value.
+
+## 6. Upload
+
+1. Upload to YouTube as **Unlisted** (or Public if you prefer).
+2. Title: `Preflight: know your exit before you enter`.
+3. Description:
+
+```
+Preflight is a pre-trade exit-risk and position-sizing tool for Solana long-tail tokens.
+Paste a mint, set a size, get one verdict: cleared, caution, or no-go.
+
+Live app: https://try-preflight.vercel.app
+Source: https://github.com/topmember-build/preflight
+
+Market data: CoinGecko Onchain API
+Route validation: Jupiter
+Wallet balances: Helius
+Built for the CoinGecko Long Tail: Trading & Financial Markets hackathon on Superteam Earn.
+```
+
+4. Add the SRT as English subtitles.
+5. Copy the video URL into the README line that currently says `Demo video: TODO`, and into the Superteam submission.
+
+## Do not
+
+- Do not add zoom, pan, or transition effects. The camera moves are already in the master.
+- Do not add a logo sting or an intro card. The film starts on the brand.
+- Do not normalize the voice to the point of pumping. A light compressor is enough.
+- Do not cover the lower third with captions or stickers.
+- Do not re-encode the master before importing it. Clipchamp will do that on export.

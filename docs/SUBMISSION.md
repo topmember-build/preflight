@@ -1,6 +1,6 @@
 # Submission checklist
 
-Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Superteam Earn.
+Mapped to the CoinGecko **Long Tail: Trading & Financial Markets** listing on Superteam Earn.
 
 ## Deadline
 
@@ -13,7 +13,7 @@ Mapped to the Coingecko **Long Tail: Trading & Financial Markets** listing on Su
 | --- | --- | --- |
 | Live app | Done | <https://try-preflight.vercel.app> |
 | Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
-| 3-minute demo video | TODO | Script in `docs/DEMO.md` |
+| 2.5-minute demo video | Master rendered, voiceover pending | `demo/out/preflight-demo.mp4`, script in `demo/VOICEOVER.md` |
 | README with setup | Done | `README.md` → *Run locally* |
 | `.env.example` | Done | `.env.example` |
 | "How CoinGecko API is used" | Done | `README.md` → *How the CoinGecko API is used* |
@@ -55,10 +55,12 @@ npm run build
 
 ## Video outline (details in `docs/DEMO.md`)
 
-1. 0:00 to 0:20: the problem: paper liquidity vs real exit
-2. 0:20 to 0:50: NO-GO verdict, max safe exit, stress
-3. 0:50 to 1:20: CLEARED on a deep pool, exit curve
-4. 1:20 to 1:50: multi-pool allocation, risk flags
-5. 1:50 to 2:15: math drawer, Jupiter reconciliation
-6. 2:15 to 2:40: portfolio exit view
-7. 2:40 to 3:00: CoinGecko + Solana stack, close
+1. 0:00 to 0:12: title, then 2:14 AM: the token is up and the exit is unpriced
+2. 0:12 to 0:40: NO-GO verdict, 9.8% exit, max safe $3,350, the three-tier limit
+3. 0:40 to 1:00: the same $20,000 against a live deep pool, CLEARED verdict
+4. 1:00 to 1:15: exit curve and the 2% target
+5. 1:15 to 1:29: 8-pool allocation, routed volume sets the clock
+6. 1:29 to 1:39: model inputs, Jupiter quotes, price reconciliation
+7. 1:39 to 1:44: validation beat
+8. 1:44 to 2:03: portfolio exit view
+9. 2:03 to 2:27: stack, tagline, close
