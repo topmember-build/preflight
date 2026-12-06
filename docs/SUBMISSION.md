@@ -13,7 +13,7 @@ Mapped to the CoinGecko **Long Tail: Trading & Financial Markets** listing on Su
 | --- | --- | --- |
 | Live app | Done | <https://try-preflight.vercel.app> |
 | Public GitHub repo | Done | <https://github.com/topmember-build/preflight> |
-| 2.5-minute demo video | Master rendered, voiceover pending | `demo/out/preflight-demo.mp4`, script in `demo/VOICEOVER.md` |
+| 2.5-minute demo video | Picture and sound masters done; voiceover and upload pending | `demo/out/preflight-demo.mp4`, `demo/out/preflight-demo-sound.mp4`, script in `demo/VOICEOVER.md` |
 | README with setup | Done | `README.md` → *Run locally* |
 | `.env.example` | Done | `.env.example` |
 | "How CoinGecko API is used" | Done | `README.md` → *How the CoinGecko API is used* |
@@ -49,6 +49,7 @@ npm run build
 - [ ] Portfolio reads a real wallet
 - [ ] Frozen snapshots still work with no keys
 - [ ] Mobile layout at 390px has no horizontal scroll
+- [x] Picture and sound masters are 147.0 seconds, 1920x1080, 30 fps, with peaks under -5 dBFS
 - [ ] Video is under the platform size limit and shows the live app
 - [ ] Repo has no `.env.local`, no keys in history (`git log -p | Select-String "api-key"`)
 - [ ] README links point to the real live URL and repo
