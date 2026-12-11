@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runPreflight } from "@/lib/preflight";
-import { CoingeckoError } from "@/lib/coingecko";
+import { CoingeckoError, MissingCoingeckoKeyError } from "@/lib/coingecko";
 
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -66,6 +66,11 @@ export async function GET(request: NextRequest) {
 
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Preflight error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof MissingCoingeckoKeyError) {
+      return NextResponse.json({ error: "COINGECKO_API_KEY is not set" }, { status: 503 });
+    }
+    // Unknown upstream errors can embed request URLs, and those URLs can carry
+    // API keys. Log the detail, return a fixed message.
+    return NextResponse.json({ error: "Preflight failed. Try again." }, { status: 500 });
   }
 }

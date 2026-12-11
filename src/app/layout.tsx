@@ -18,11 +18,19 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
 });
 
+// VERCEL_URL points at the individual deployment, which can sit behind
+// deployment protection. Prefer the stable production domain so social
+// cards resolve for anyone, not just a logged-in Vercel user.
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ??
-      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
-  ),
+  metadataBase: new URL(appUrl),
   title: "Preflight: know your exit before you enter",
   description:
     "Paste a Solana token mint, size your position, and see what it actually costs to get out. One verdict, one max safe exit size, every input auditable.",

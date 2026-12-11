@@ -349,6 +349,8 @@ export function PreflightApp({ live = false }: { live?: boolean }) {
                       if (event.key === "Escape") setOpen(false);
                     }}
                     placeholder="Search a token, or paste a mint address"
+                    aria-label="Search a token or paste a mint address"
+                    name="token-search"
                     spellCheck={false}
                     autoComplete="off"
                     className="h-12 w-full rounded-lg border border-line bg-ink/70 pl-10 pr-9 text-[13px] text-white outline-none transition-colors placeholder:text-muted/70 focus:border-lime/40"

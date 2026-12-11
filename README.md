@@ -180,7 +180,7 @@ Copy `.env.example` to `.env.local`. `.env.local` is git-ignored; no keys are co
 npm run dev        # development server
 npm run build      # production build
 npm start          # production server
-npm test           # model and data-normaliser tests (22 tests)
+npm test           # model and data-normaliser tests (29 tests)
 npm run typecheck  # TypeScript
 npm run lint       # ESLint
 ```

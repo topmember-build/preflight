@@ -27,8 +27,10 @@ export async function GET(request: NextRequest) {
     if (error instanceof SolanaError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
+    // RPC errors can include the endpoint URL, and that URL carries the Helius
+    // key. Log the detail, return a fixed message.
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("Portfolio error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: "Could not read that wallet. Try again." }, { status: 500 });
   }
 }
